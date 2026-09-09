@@ -9,7 +9,8 @@ const STORAGE_KEY = "fear.auth.token";
 function readToken(): string | null {
     try {
         return localStorage.getItem(STORAGE_KEY)?.trim() || null;
-    } catch {
+    }
+    catch {
         return null;
     }
 }
@@ -22,7 +23,8 @@ function persistToken(token: string | null): void {
         else {
             localStorage.removeItem(STORAGE_KEY);
         }
-    } catch {
+    }
+    catch {
         // Keep the in-memory session when storage is unavailable.
     }
 }
@@ -94,7 +96,8 @@ export const useAuthStore = defineStore("auth", () => {
         try {
             const response = await authApi.signup(payload);
             completeAuthentication(response);
-        } finally {
+        }
+        finally {
             isSubmitting.value = false;
         }
     }
@@ -109,7 +112,8 @@ export const useAuthStore = defineStore("auth", () => {
         try {
             const response = await authApi.login(payload);
             completeAuthentication(response);
-        } finally {
+        }
+        finally {
             isSubmitting.value = false;
         }
     }
@@ -124,7 +128,8 @@ export const useAuthStore = defineStore("auth", () => {
         try {
             const response = await signInWithPasskey(signal);
             completeAuthentication(response);
-        } finally {
+        }
+        finally {
             isSubmitting.value = false;
         }
     }
