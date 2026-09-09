@@ -6,13 +6,56 @@ A blank Vue 3 / Vite foundation for a mobile-first money management application 
 
 Fear is packaged as a Docker image with Nginx serving the Vite build. The production Nginx configuration sends `/api/v1` requests to Prostamol on the VPS at `host.docker.internal:8080` and serves the Vue application's history routes through `index.html`.
 
-Build and run it locally with Docker Compose:
+Nginx serves HTTPS on port 443 with TLS 1.2/1.3. Port 80 redirects every request to HTTPS using HTTP 308, preserving the request method, path, and query string. The API proxy remains on the private Docker-to-host HTTP connection and forwards `X-Forwarded-Proto: https` to Prostamol.
+
+The defaults use the existing Certbot certificate for `migi.ryukyu` and `www.migi.ryukyu`: `/etc/letsencrypt/live/migi.ryukyu/fullchain.pem` and `privkey.pem`. Docker mounts the entire `/etc/letsencrypt` directory read-only so the `live/` symlinks resolve into `archive/` and follow renewals. Certificates are never built into the image. Missing or invalid certificates prevent startup. Run `sudo certbot certificates` on the VPS to confirm the certificate name; set `FEAR_CERT_NAME` if it differs (for example, `migi.ryukyu-0001`).
+
+Build and run with Docker Compose:
 
 ```sh
 docker compose -f docker-compose.production.yml up --build
 ```
 
-The container listens on port 80. Set `FEAR_HTTP_PORT` when another service owns that port, for example `FEAR_HTTP_PORT=8081 docker compose -f docker-compose.production.yml up -d --build`.
+Open `https://migi.ryukyu` or `https://www.migi.ryukyu`. You can set `FEAR_TLS_DIR`, `FEAR_CERT_NAME`, `FEAR_HTTP_PORT`, and `FEAR_HTTPS_PORT` in a `.env` file alongside the Compose file (see `.env.example`) or in the shell. `FEAR_TLS_DIR` is the Certbot root containing both `live/` and `archive/`, not an individual certificate directory. For example:
+
+```sh
+FEAR_HTTP_PORT=8081 FEAR_HTTPS_PORT=8443 docker compose -f docker-compose.production.yml up -d --build
+```
+
+This exposes HTTPS on port 8443 and redirects HTTP on port 8081 to that HTTPS port. The image uses the official Nginx entrypoint to render `docker/nginx.conf` as a template, substituting only `FEAR_HTTPS_PORT` and `FEAR_CERT_NAME`. When using `docker run` directly, also mount the Certbot root at `/etc/letsencrypt` read-only, publish ports 80 and 443, and set `FEAR_HTTPS_PORT` if the public HTTPS port differs.
+
+The certificate was issued with `certbot certonly --standalone`. Standalone renewal needs public port 80, which Fear now occupies. Install pre/post hooks on the VPS so scheduled renewals stop Fear before validation and start it again after the attempt, including on renewal failure. This briefly interrupts both HTTP and HTTPS. These hooks target the Compose container name `vue-frontend`:
+
+```sh
+sudo install -d /etc/letsencrypt/renewal-hooks/pre /etc/letsencrypt/renewal-hooks/post
+sudo tee /etc/letsencrypt/renewal-hooks/pre/fear-stop.sh > /dev/null <<'EOF'
+#!/bin/sh
+set -eu
+docker stop vue-frontend
+EOF
+sudo tee /etc/letsencrypt/renewal-hooks/post/fear-start.sh > /dev/null <<'EOF'
+#!/bin/sh
+set -eu
+docker start vue-frontend
+EOF
+sudo chmod 755 /etc/letsencrypt/renewal-hooks/pre/fear-stop.sh /etc/letsencrypt/renewal-hooks/post/fear-start.sh
+sudo certbot renew --dry-run
+```
+
+The dry run also runs these hooks and briefly interrupts the app. Directory hooks apply to all certificates renewed on this host; account for any other services using standalone validation. Certbot's snap already schedules renewal checks. Starting the container loads the renewed certificate automatically, so no copy or separate reload is needed. See [Certbot's renewal documentation](https://eff-certbot.readthedocs.io/en/stable/using.html#renewing-certificates). If you later switch to DNS or webroot validation, replace the stop/start hooks with a deploy hook that runs `docker exec vue-frontend nginx -s reload`; webroot validation also requires an HTTP challenge location and shared webroot mount.
+
+For a local HTTPS smoke test, generate a temporary self-signed certificate (browsers will not trust it):
+
+```sh
+mkdir -p /tmp/fear-tls/live/localhost
+openssl req -x509 -nodes -newkey rsa:2048 -days 1 \
+    -keyout /tmp/fear-tls/live/localhost/privkey.pem \
+    -out /tmp/fear-tls/live/localhost/fullchain.pem \
+    -subj "/CN=localhost" -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
+FEAR_TLS_DIR=/tmp/fear-tls FEAR_CERT_NAME=localhost docker compose -f docker-compose.production.yml up --build
+```
+
+Use a trusted certificate for production and passkey testing on other devices. Set Prostamol's `PASSKEY_RP_ID` to the frontend hostname and `PASSKEY_ORIGINS` to its HTTPS origin, including the port if nonstandard.
 
 The GitHub Actions workflow in `.github/workflows/deploy.yml` verifies the project, uploads Fear to the VPS, and rebuilds it whenever `main` receives a push. Configure these repository secrets before the first deployment:
 
@@ -22,7 +65,7 @@ The GitHub Actions workflow in `.github/workflows/deploy.yml` verifies the proje
 - `DEPLOY_KNOWN_HOSTS`: the pinned host key line for the VPS, generated with `ssh-keyscan -H your-domain-or-ip`.
 - `DEPLOY_PATH`: absolute directory for Fear on the VPS, such as `/opt/naru/fear`.
 
-The VPS must have Docker Engine and the Docker Compose plugin installed. Prostamol must be running on the VPS port 8080, and the public reverse proxy or firewall must send the frontend traffic to the Fear container. If the old Plum container is currently bound to the same host port, stop it once before the first Fear deployment or choose a free `FEAR_HTTP_PORT` and point the existing reverse proxy to that port.
+The VPS must have Docker Engine and the Docker Compose plugin installed, and the TLS files must exist before the first deployment of this configuration. Keep production overrides in `$DEPLOY_PATH/.env` on the VPS. Prostamol must be running on the VPS port 8080, and the firewall must allow the published HTTP and HTTPS ports. If another container owns either port, free it before deploying or choose free `FEAR_HTTP_PORT` and `FEAR_HTTPS_PORT` values. If an existing reverse proxy is in front of Fear, configure its upstream for HTTPS and certificate verification; forwarding to Fear's HTTP port would redirect requests back to HTTPS.
 
 ## Run
 

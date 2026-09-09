@@ -6,7 +6,18 @@ services:
         image: fear
         container_name: vue-frontend
         restart: unless-stopped
+        environment:
+            FEAR_HTTPS_PORT: "${FEAR_HTTPS_PORT:-443}"
+            FEAR_CERT_NAME: "${FEAR_CERT_NAME:-migi.ryukyu}"
         ports:
             - "${FEAR_HTTP_PORT:-80}:80"
+            - "${FEAR_HTTPS_PORT:-443}:443"
+        volumes:
+            - type: bind
+              source: "${FEAR_TLS_DIR:-/etc/letsencrypt}"
+              target: /etc/letsencrypt
+              read_only: true
+              bind:
+                  create_host_path: false
         extra_hosts:
             - "host.docker.internal:host-gateway"
