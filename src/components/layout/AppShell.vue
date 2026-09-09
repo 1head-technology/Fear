@@ -21,6 +21,7 @@
 
     .app-shell {
         position: relative;
+        isolation: isolate;
         width: min(100%, var(--app-shell-width));
         min-height: 100dvh;
         margin: 0 auto;

@@ -3,6 +3,7 @@
         class="app-page home-page"
         aria-labelledby="home-title"
     >
+        <HomeAurora />
         <h1
             id="home-title"
             class="sr-only"
@@ -241,6 +242,7 @@
     import { RouterLink } from "vue-router";
     import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, ChevronLeft, ChevronRight } from "@lucide/vue";
     import BaseButton from "../components/base/BaseButton.vue";
+    import HomeAurora from "../components/layout/HomeAurora.vue";
     import { transactionsApi, type Transaction, type TransactionType } from "../api/transactions";
     import { useAccounts } from "../composables/useAccounts";
     import { accountTypeLabel } from "../utils/accounts";

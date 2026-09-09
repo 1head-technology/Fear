@@ -10,8 +10,3 @@
 
 # Backend project
 - The backend project lives in the sibling directory "Prostamol"
-
-# UI/UX
-- The reference assets are in the sibling directory "Fear_design_references"
-- The UI/UX is inspired by Revolut and Bilance Apps
-- The UI should have liquid-glass design elements
