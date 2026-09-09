@@ -458,7 +458,7 @@
 
 :root {
     --app-shell-width: 520px;
-    --app-gutter: 20px;
+    --app-gutter: 11px;
     --app-header-height: 76px;
     --app-nav-inset: 12px;
     --app-nav-clearance: 124px;
