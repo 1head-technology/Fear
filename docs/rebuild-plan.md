@@ -76,7 +76,7 @@ Working proposal, not an implemented or approved visual design:
 | --- | --- | --- |
 | 0 — Foundation | Blank independent Vue/Vite project with minimal CSS | Install, production build, blank mount; no Plum imports |
 | 1 — UX foundation | Review phone navigation and first journey; establish tokens and a small shell; add Vue Router | Mobile layout, accessible navigation, refresh/deep links/Back work |
-| 2 — Session | Native-fetch boundary, login/signup, session restore and sign-out | Real Prostamol round trip; validation, network failure and 401 recovery |
+| 2 — Session | Axios boundary and typed login/signup calls implemented; session restore and sign-out remain | Real Prostamol round trip; validation, network failure and 401 recovery |
 | 3 — Accounts | First-account onboarding, list, balances, detail, create/edit/delete | Zero and negative balances, currency separation, empty/error states |
 | 4 — Activity | Add expense/income, activity list and detail, filters, transfer, edit/delete | A write updates activity, relevant balances and summaries; duplicate saves prevented |
 | 5 — Overview | Real balance and period spending summaries plus recent activity | Totals reconcile with accounts/activity; no fabricated graphs or claims |

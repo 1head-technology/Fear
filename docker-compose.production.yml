@@ -1,0 +1,11 @@
+services:
+    fear:
+        build:
+            context: .
+            dockerfile: Dockerfile
+        container_name: fear-web
+        restart: unless-stopped
+        ports:
+            - "${FEAR_HTTP_PORT:-80}:80"
+        extra_hosts:
+            - "host.docker.internal:host-gateway"

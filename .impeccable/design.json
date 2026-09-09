@@ -1,0 +1,210 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-09-06T15:53:22Z",
+  "title": "Design System: Quiet Ledger",
+  "extensions": {
+    "colorMeta": {
+      "primary-quiet-green": {
+        "role": "primary",
+        "displayName": "Quiet Green",
+        "canonical": "oklch(0.36 0.081 158)",
+        "tonalRamp": ["oklch(0.15 0.027 158)", "oklch(0.27 0.063 158)", "oklch(0.36 0.081 158)", "oklch(0.45 0.09 158)", "oklch(0.55 0.09 158)", "oklch(0.7 0.063 158)", "oklch(0.82 0.036 158)", "oklch(0.95 0.009 158)"]
+      },
+      "primary-quiet-green-hover": {
+        "role": "primary",
+        "displayName": "Deep Quiet Green",
+        "canonical": "oklch(0.27 0.063 158)",
+        "tonalRamp": ["oklch(0.15 0.027 158)", "oklch(0.27 0.063 158)", "oklch(0.36 0.081 158)", "oklch(0.45 0.09 158)", "oklch(0.55 0.09 158)", "oklch(0.7 0.063 158)", "oklch(0.82 0.036 158)", "oklch(0.95 0.009 158)"]
+      },
+      "secondary-reserved-violet": {
+        "role": "secondary",
+        "displayName": "Reserved Violet",
+        "canonical": "oklch(0.36 0.117 295)",
+        "tonalRamp": ["oklch(0.15 0.039 295)", "oklch(0.27 0.091 295)", "oklch(0.36 0.117 295)", "oklch(0.45 0.13 295)", "oklch(0.55 0.13 295)", "oklch(0.7 0.091 295)", "oklch(0.82 0.052 295)", "oklch(0.95 0.013 295)"]
+      },
+      "canvas-surround": {
+        "role": "neutral",
+        "displayName": "Canvas Surround",
+        "canonical": "oklch(0.94 0.005 150)",
+        "tonalRamp": ["oklch(0.15 0.005 150)", "oklch(0.27 0.005 150)", "oklch(0.39 0.005 150)", "oklch(0.51 0.005 150)", "oklch(0.63 0.005 150)", "oklch(0.75 0.005 150)", "oklch(0.87 0.005 150)", "oklch(0.95 0.005 150)"]
+      },
+      "surface-app": {
+        "role": "neutral",
+        "displayName": "App Surface",
+        "canonical": "oklch(0.972 0.004 150)",
+        "tonalRamp": ["oklch(0.15 0.004 150)", "oklch(0.27 0.004 150)", "oklch(0.39 0.004 150)", "oklch(0.51 0.004 150)", "oklch(0.63 0.004 150)", "oklch(0.75 0.004 150)", "oklch(0.87 0.004 150)", "oklch(0.972 0.004 150)"]
+      },
+      "surface-card": {
+        "role": "neutral",
+        "displayName": "Lifted Card",
+        "canonical": "oklch(0.99 0.002 150)",
+        "tonalRamp": ["oklch(0.15 0.002 150)", "oklch(0.27 0.002 150)", "oklch(0.39 0.002 150)", "oklch(0.51 0.002 150)", "oklch(0.63 0.002 150)", "oklch(0.75 0.002 150)", "oklch(0.87 0.002 150)", "oklch(0.99 0.002 150)"]
+      },
+      "surface-sunken": {
+        "role": "neutral",
+        "displayName": "Sunken Well",
+        "canonical": "oklch(0.94 0.006 150)",
+        "tonalRamp": ["oklch(0.15 0.006 150)", "oklch(0.27 0.006 150)", "oklch(0.39 0.006 150)", "oklch(0.51 0.006 150)", "oklch(0.63 0.006 150)", "oklch(0.75 0.006 150)", "oklch(0.87 0.006 150)", "oklch(0.95 0.006 150)"]
+      },
+      "text-primary": {
+        "role": "neutral",
+        "displayName": "Primary Ink",
+        "canonical": "oklch(0.18 0.007 150)",
+        "tonalRamp": ["oklch(0.15 0.007 150)", "oklch(0.27 0.007 150)", "oklch(0.39 0.007 150)", "oklch(0.51 0.007 150)", "oklch(0.63 0.007 150)", "oklch(0.75 0.007 150)", "oklch(0.87 0.007 150)", "oklch(0.95 0.007 150)"]
+      },
+      "text-muted": {
+        "role": "neutral",
+        "displayName": "Muted Ledger Ink",
+        "canonical": "oklch(0.48 0.01 150)",
+        "tonalRamp": ["oklch(0.15 0.01 150)", "oklch(0.27 0.01 150)", "oklch(0.39 0.01 150)", "oklch(0.48 0.01 150)", "oklch(0.63 0.01 150)", "oklch(0.75 0.01 150)", "oklch(0.87 0.01 150)", "oklch(0.95 0.01 150)"]
+      },
+      "text-on-primary": {
+        "role": "neutral",
+        "displayName": "Light Action Ink",
+        "canonical": "oklch(0.98 0.0004 285)",
+        "tonalRamp": ["oklch(0.15 0.0004 285)", "oklch(0.27 0.0004 285)", "oklch(0.39 0.0004 285)", "oklch(0.51 0.0004 285)", "oklch(0.63 0.0004 285)", "oklch(0.75 0.0004 285)", "oklch(0.87 0.0004 285)", "oklch(0.98 0.0004 285)"]
+      },
+      "navigation-active": {
+        "role": "primary",
+        "displayName": "Active Navigation Mist",
+        "canonical": "oklch(0.92 0.018 155 / 0.74)",
+        "tonalRamp": ["oklch(0.15 0.018 155 / 0.74)", "oklch(0.27 0.018 155 / 0.74)", "oklch(0.39 0.018 155 / 0.74)", "oklch(0.51 0.018 155 / 0.74)", "oklch(0.63 0.018 155 / 0.74)", "oklch(0.75 0.018 155 / 0.74)", "oklch(0.87 0.018 155 / 0.74)", "oklch(0.95 0.018 155 / 0.74)"]
+      },
+      "focus-soft-green": {
+        "role": "primary",
+        "displayName": "Soft Green Focus",
+        "canonical": "oklch(0.86 0.055 155 / 0.75)",
+        "tonalRamp": ["oklch(0.15 0.055 155 / 0.75)", "oklch(0.27 0.055 155 / 0.75)", "oklch(0.39 0.055 155 / 0.75)", "oklch(0.51 0.055 155 / 0.75)", "oklch(0.63 0.055 155 / 0.75)", "oklch(0.75 0.055 155 / 0.75)", "oklch(0.87 0.055 155 / 0.75)", "oklch(0.95 0.055 155 / 0.75)"]
+      },
+      "danger-ink": {
+        "role": "tertiary",
+        "displayName": "Calm Danger Ink",
+        "canonical": "oklch(0.36 0.126 25)",
+        "tonalRamp": ["oklch(0.15 0.042 25)", "oklch(0.27 0.098 25)", "oklch(0.36 0.126 25)", "oklch(0.45 0.14 25)", "oklch(0.55 0.14 25)", "oklch(0.7 0.098 25)", "oklch(0.82 0.056 25)", "oklch(0.95 0.014 25)"]
+      },
+      "danger-tint": {
+        "role": "tertiary",
+        "displayName": "Calm Danger Tint",
+        "canonical": "oklch(0.98 0.007 25)",
+        "tonalRamp": ["oklch(0.15 0.007 25)", "oklch(0.27 0.007 25)", "oklch(0.39 0.007 25)", "oklch(0.51 0.007 25)", "oklch(0.63 0.007 25)", "oklch(0.75 0.007 25)", "oklch(0.87 0.007 25)", "oklch(0.98 0.007 25)"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Financial Display", "purpose": "Primary totals and dominant monetary figures." },
+      "headline": { "displayName": "Screen Headline", "purpose": "Page titles and authentication headlines." },
+      "title": { "displayName": "Container Title", "purpose": "Sheets and prominent subsections." },
+      "body": { "displayName": "Working Body", "purpose": "Supporting copy and form guidance." },
+      "label": { "displayName": "Ledger Label", "purpose": "Metadata, fields, groups, and compact navigation." }
+    },
+    "shadows": [
+      { "name": "resting-lift", "value": "0 6px 18px oklch(0.14 0.007 150 / 0.055)", "purpose": "Resting cards and selected segmented controls." },
+      { "name": "raised-lift", "value": "0 10px 28px oklch(0.14 0.007 150 / 0.075)", "purpose": "Hovered or intentionally raised surfaces." },
+      { "name": "modal-lift", "value": "0 18px 48px oklch(0.14 0.007 150 / 0.11)", "purpose": "Bottom sheets and modal layers." },
+      { "name": "shell-lift", "value": "0 18px 48px oklch(0.14 0.007 150 / 0.06)", "purpose": "The app shell against the wide-screen surround." },
+      { "name": "focus-ring", "value": "0 0 0 3px var(--app-focus-ring)", "purpose": "Keyboard focus on interactive elements." }
+    ],
+    "motion": [
+      { "name": "state-fast", "value": "120ms cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Color and fill state changes." },
+      { "name": "state-medium", "value": "160ms cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Navigation selection and sheet scrim fades." },
+      { "name": "lift", "value": "200ms cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Small physical lifts such as the profile avatar." }
+    ],
+    "breakpoints": [
+      { "name": "compact", "value": "360px" },
+      { "name": "shell", "value": "520px" },
+      { "name": "form", "value": "600px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The dominant full-width form or state action.",
+      "html": "<button class=\"ds-btn-primary\">Add account</button>",
+      "css": ".ds-btn-primary { width: 100%; min-height: 54px; padding: 14px 20px; border: 0; border-radius: 14px; background: var(--color-primary); color: var(--color-on-primary); font: 600 16px Figtree, sans-serif; transition: background 120ms ease; } .ds-btn-primary:hover { background: var(--color-primary-hover); } .ds-btn-primary:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--app-focus-ring); } .ds-btn-primary:active { background: var(--color-primary-hover); } .ds-btn-primary:disabled { cursor: wait; opacity: .7; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "A labeled, sunken field for routine financial input.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Account name</span><input class=\"ds-input\" placeholder=\"Everyday\"></label>",
+      "css": ".ds-field { display: grid; gap: 8px; color: var(--app-text); font-family: Figtree, sans-serif; } .ds-field-label { font-size: 13px; font-weight: 600; letter-spacing: -.015em; } .ds-input { width: 100%; min-width: 0; height: 54px; padding: 0 18px; border: 1px solid transparent; border-radius: 14px; background: var(--color-surface); color: var(--color-foreground); font: inherit; transition: background 120ms ease, border-color 120ms ease; } .ds-input::placeholder { color: var(--color-foreground-muted); opacity: .8; } .ds-input:hover { background: var(--color-surface-raised); } .ds-input:focus-visible { outline: none; background: var(--color-background); box-shadow: 0 0 0 3px var(--app-focus-ring); } .ds-input:active { background: var(--color-background); }"
+    },
+    {
+      "name": "Lifted Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "The standard gently lifted grouping surface.",
+      "html": "<section class=\"ds-card\"><p class=\"ds-card-label\">Total in EUR</p><strong class=\"ds-card-value\">€2,480.00</strong><p class=\"ds-card-meta\">2 accounts · EUR</p></section>",
+      "css": ".ds-card { padding: 16px; border: 0; border-radius: 16px; background: var(--app-card); color: var(--app-text); box-shadow: var(--app-shadow-float); font-family: Figtree, sans-serif; } .ds-card-label, .ds-card-meta { margin: 0; color: var(--app-text-muted); font-size: 13px; font-weight: 600; } .ds-card-value { display: block; margin-top: 4px; font-size: 34px; font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1.08; letter-spacing: -.03em; } .ds-card-meta { margin-top: 6px; font-weight: 500; } .ds-card:hover { box-shadow: var(--app-shadow-raised); } .ds-card:focus-within { box-shadow: 0 0 0 3px var(--app-focus-ring), var(--app-shadow-float); }"
+    },
+    {
+      "name": "Floating Navigation",
+      "kind": "nav",
+      "refersTo": "navigation",
+      "description": "Four persistent destinations in restrained liquid glass.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Primary navigation\"><a class=\"ds-nav-link ds-nav-link-active\" href=\"#\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 10.5 12 3l9 7.5\"/><path d=\"M5 9.5V21h14V9.5\"/><path d=\"M9 21v-7h6v7\"/></svg><span>Home</span></a><a class=\"ds-nav-link\" href=\"#\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M3 9h18\"/></svg><span>Budgets</span></a><a class=\"ds-nav-link\" href=\"#\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg><span>Goals</span></a><a class=\"ds-nav-link\" href=\"#\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 7h16v12H4z\"/><path d=\"M7 7V5h10v2\"/><path d=\"M16 13h4\"/></svg><span>Accounts</span></a></nav>",
+      "css": ".ds-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(100%, 456px); padding: 5px; overflow: hidden; border: 1px solid var(--app-glass-border); border-radius: 20px; background: var(--app-glass-tint); box-shadow: var(--app-glass-shadow), var(--app-glass-rim); backdrop-filter: blur(20px) saturate(1.15); font-family: Figtree, sans-serif; } .ds-nav-link { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-height: 58px; border-radius: 15px; color: var(--app-text-muted); font-size: 12px; font-weight: 500; line-height: 1; letter-spacing: -.01em; text-decoration: none; transition: color 120ms var(--app-ease), background 160ms var(--app-ease); } .ds-nav-link svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; } .ds-nav-link:hover { color: var(--app-text); } .ds-nav-link:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--app-focus-ring); } .ds-nav-link:active, .ds-nav-link-active { background: var(--app-nav-active); color: var(--color-primary); font-weight: 650; }"
+    },
+    {
+      "name": "Account Row",
+      "kind": "custom",
+      "refersTo": "account-tile",
+      "description": "A compact account identity paired with an exact balance.",
+      "html": "<div class=\"ds-account-row\"><span class=\"ds-account-tile\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 10h18\"/><path d=\"M5 10v8\"/><path d=\"M9 10v8\"/><path d=\"M15 10v8\"/><path d=\"M19 10v8\"/><path d=\"m3 10 9-6 9 6\"/><path d=\"M3 21h18\"/></svg></span><span class=\"ds-account-identity\"><strong>Everyday</strong><small>Checking</small></span><span class=\"ds-account-balance\">€1,240.00</span></div>",
+      "css": ".ds-account-row { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 12px 14px; border-radius: 14px; color: var(--app-text); font-family: Figtree, sans-serif; transition: background 120ms var(--app-ease); } .ds-account-row:hover { background: var(--app-sunken); } .ds-account-row:focus-within { box-shadow: 0 0 0 3px var(--app-focus-ring); } .ds-account-row:active { background: var(--app-skeleton); } .ds-account-tile { display: grid; flex: 0 0 40px; place-items: center; width: 40px; height: 40px; border-radius: 13px; background: var(--app-sunken); } .ds-account-tile svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; } .ds-account-identity { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; } .ds-account-identity strong { overflow: hidden; font-size: 17px; font-weight: 600; letter-spacing: -.015em; text-overflow: ellipsis; white-space: nowrap; } .ds-account-identity small { color: var(--app-text-muted); font-size: 13px; font-weight: 500; } .ds-account-balance { flex: 0 0 auto; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.015em; }"
+    },
+    {
+      "name": "Appearance Segmented Control",
+      "kind": "custom",
+      "description": "A soft three-way pill for system, light, and dark appearance.",
+      "html": "<div class=\"ds-segmented\" role=\"radiogroup\" aria-label=\"Appearance\"><button class=\"ds-segment\" role=\"radio\" aria-checked=\"false\">System</button><button class=\"ds-segment\" role=\"radio\" aria-checked=\"false\">Light</button><button class=\"ds-segment\" role=\"radio\" aria-checked=\"true\">Dark</button></div>",
+      "css": ".ds-segmented { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 5px; border-radius: 999px; background: var(--app-sunken); font-family: Figtree, sans-serif; } .ds-segment { min-height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--app-text-muted); font-size: 13px; font-weight: 500; transition: color 120ms var(--app-ease), background 120ms var(--app-ease); } .ds-segment:hover { color: var(--app-text); } .ds-segment:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--app-focus-ring); } .ds-segment:active, .ds-segment[aria-checked=\"true\"] { background: var(--app-card); color: var(--app-text); box-shadow: var(--app-shadow-float); font-weight: 600; }"
+    },
+    {
+      "name": "Bottom Sheet",
+      "kind": "custom",
+      "description": "A safe-area-aware form container anchored to the viewport edge.",
+      "html": "<section class=\"ds-sheet\" role=\"dialog\" aria-labelledby=\"ds-sheet-title\"><span class=\"ds-sheet-handle\"></span><header class=\"ds-sheet-header\"><h2 id=\"ds-sheet-title\">Add account</h2><button class=\"ds-sheet-close\" aria-label=\"Close add account\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg></button></header><p class=\"ds-sheet-copy\">Balances stay grouped by currency; nothing is converted.</p></section>",
+      "css": ".ds-sheet { width: min(100%, 520px); max-height: 92dvh; overflow-y: auto; padding: 10px 20px 24px; border-radius: 22px 22px 0 0; background: var(--app-card); color: var(--app-text); box-shadow: var(--app-shadow-lg); font-family: Figtree, sans-serif; } .ds-sheet:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--app-focus-ring), var(--app-shadow-lg); } .ds-sheet-handle { display: block; width: 40px; height: 4px; margin: 0 auto 6px; border-radius: 999px; background: var(--app-skeleton); } .ds-sheet-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; } .ds-sheet-header h2 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: -.03em; } .ds-sheet-close { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 999px; background: var(--app-sunken); color: var(--app-text-muted); transition: color 120ms var(--app-ease), background 120ms var(--app-ease); } .ds-sheet-close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; } .ds-sheet-close:hover, .ds-sheet-close:active { background: var(--app-skeleton); color: var(--app-text); } .ds-sheet-close:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--app-focus-ring); } .ds-sheet-copy { color: var(--app-text-muted); font-size: 15px; line-height: 1.5; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Quiet Ledger",
+    "overview": "Quiet Ledger makes personal finance feel calm, dependable, and easy to approach. Its world is neutral and utilitarian rather than ornamental: warm green-tinted neutrals carry most of the interface, while color appears deliberately for actions, state, and identity. The density is compact enough for daily use without feeling compressed.\n\nThe interface is gently lifted. Cards, sheets, avatars, and selected controls rise through soft tonal contrast and broad, low-opacity shadows. Liquid glass is a restrained structural accent for sticky and floating navigation surfaces, never a decorative effect spread across the whole screen.\n\nComponents are soft and approachable, but remain precise about financial hierarchy. Rounded containers, clear labels, tabular figures, and factual state copy should make every screen feel trustworthy on mobile.",
+    "keyCharacteristics": [
+      "Mobile-first single-column composition inside a contained app shell.",
+      "Warm, green-biased neutrals with one quiet accent family at a time.",
+      "Gently lifted cards and controls with restrained liquid glass.",
+      "Soft rounded geometry balanced by exact financial typography.",
+      "Light, dark, Quiet Green, and Reserved Violet variants driven by semantic tokens."
+    ],
+    "rules": [
+      { "name": "The One Accent Rule", "body": "Use Quiet Green or Reserved Violet as the active brand family on a surface, never both at once.", "section": "colors" },
+      { "name": "The Semantic Pair Rule", "body": "Status foregrounds and tints move together across light and dark modes; never hard-code one half of the pair inside a component.", "section": "colors" },
+      { "name": "The Figure Leads Rule", "body": "Financial values use stronger weight, tighter tracking, and tabular numerals; labels stay quieter and never compete through accent color.", "section": "typography" },
+      { "name": "The Sentence Case Rule", "body": "Use sentence case for headings, controls, navigation, and field labels.", "section": "typography" },
+      { "name": "The Currency Boundary Rule", "body": "Never compress balances from different currencies into one visual total without a real conversion contract; keep each currency in its own clearly labeled group.", "section": "layout" },
+      { "name": "The Gentle Lift Rule", "body": "Elevation clarifies grouping and state; it must never become a glossy halo or a dense stack of competing shadows.", "section": "elevation" },
+      { "name": "The Glass Is Structure Rule", "body": "Use blur and transparency for sticky or floating chrome over changing content, not as the default card material.", "section": "elevation" },
+      { "name": "The Nested Softness Rule", "body": "When a control sits inside another control, the inner shape must feel optically related and retain clear breathing room.", "section": "shapes" }
+    ],
+    "dos": [
+      "Do use semantic color aliases so light, dark, Quiet Green, and Reserved Violet variants remain coherent.",
+      "Do make monetary values the strongest element in their group and use tabular numerals.",
+      "Do reserve soft shadows for meaningful grouping, selection, and modal hierarchy.",
+      "Do keep mobile safe areas and bottom-navigation clearance in every app surface.",
+      "Do use outlined Lucide icons at consistent optical sizes and pair them with labels unless the control has an accessible name.",
+      "Do state loading, empty, partial, and error conditions calmly and specifically."
+    ],
+    "donts": [
+      "Don't combine currencies into a visual total without a real conversion contract.",
+      "Don't mix Quiet Green and Reserved Violet as simultaneous accents on one surface.",
+      "Don't turn every card into glass; glass belongs to floating or sticky chrome where blur has visible context.",
+      "Don't add gradients, imagery, grain, or decorative sheen to routine financial workflows.",
+      "Don't use hard borders, sharp shadows, springy motion, or unlabeled icon-only navigation.",
+      "Don't rely on color alone for selection, validation, or financial state."
+    ]
+  }
+}

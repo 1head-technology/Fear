@@ -6,26 +6,32 @@
     --seed-neutral-h: 285;
 
     --seed-success-l: 0.6;
-    --seed-success-c: 0.14;
+    --seed-success-c: 0.11;
     --seed-success-h: 150;
 
     --seed-warning-l: 0.6;
-    --seed-warning-c: 0.14;
+    --seed-warning-c: 0.11;
     --seed-warning-h: 85;
 
     --seed-danger-l: 0.6;
-    --seed-danger-c: 0.18;
+    --seed-danger-c: 0.14;
     --seed-danger-h: 25;
 
     --seed-info-l: 0.6;
-    --seed-info-c: 0.14;
+    --seed-info-c: 0.11;
     --seed-info-h: 250;
 }
 
 :root,
+:root[data-theme="verdant"] {
+    --seed-brand-l: 0.6;
+    --seed-brand-c: 0.09;
+    --seed-brand-h: 158;
+}
+
 :root[data-theme="violet"] {
     --seed-brand-l: 0.6;
-    --seed-brand-c: 0.18;
+    --seed-brand-c: 0.13;
     --seed-brand-h: 295;
 }
 
@@ -448,4 +454,128 @@
     /* Also applies before the application module loads. */
     color: var(--color-foreground);
     background: var(--color-background);
+}
+
+:root {
+    --app-shell-width: 520px;
+    --app-gutter: 20px;
+    --app-header-height: 76px;
+    --app-nav-inset: 12px;
+    --app-nav-clearance: 124px;
+    --app-surround: oklch(0.94 0.005 150);
+    --app-surface: oklch(0.972 0.004 150);
+    --app-text: oklch(0.18 0.007 150);
+    --app-text-muted: oklch(0.48 0.01 150);
+    --app-nav-active: oklch(0.92 0.018 155 / 0.74);
+    --app-avatar-gradient: oklch(0.52 0.075 157);
+    --app-avatar-text: oklch(1 0 0);
+    --app-focus-ring: oklch(0.86 0.055 155 / 0.75);
+    --app-shell-shadow: 0 18px 48px oklch(0.14 0.007 150 / 0.06);
+    --app-avatar-shadow: 0 3px 10px oklch(0.28 0.06 158 / 0.14);
+    --app-avatar-shadow-hover: 0 5px 14px oklch(0.28 0.06 158 / 0.18);
+    --app-nav-active-shadow: none;
+    --app-glass-tint: oklch(0.99 0.003 150 / 0.78);
+    --app-glass-border: oklch(0.78 0.01 150 / 0.36);
+    --app-glass-rim: none;
+    --app-glass-sheen: none;
+    --app-glass-shadow: none;
+    --app-glass-blur: 16px;
+    --app-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+    --app-card: oklch(0.99 0.002 150);
+    --app-sunken: oklch(0.94 0.006 150);
+    --app-overlay: oklch(0.14 0.007 150 / 0.4);
+    --app-skeleton: oklch(0.925 0.007 150);
+    --app-shadow-float: 0 6px 18px oklch(0.14 0.007 150 / 0.055);
+    --app-shadow-raised: 0 10px 28px oklch(0.14 0.007 150 / 0.075);
+    --app-shadow-lg: 0 18px 48px oklch(0.14 0.007 150 / 0.11);
+
+    /* Mode-independent scales. */
+    --app-space-1: 4px;
+    --app-space-2: 8px;
+    --app-space-3: 12px;
+    --app-space-4: 16px;
+    --app-space-5: 20px;
+    --app-space-6: 24px;
+    --app-space-7: 32px;
+    --app-space-8: 40px;
+    --app-space-9: 48px;
+    --app-space-10: 64px;
+    --app-radius-sm: 8px;
+    --app-radius-md: 12px;
+    --app-radius-lg: 14px;
+    --app-radius-xl: 16px;
+    --app-radius-2xl: 22px;
+    --app-text-xs: 0.75rem;
+    --app-text-sm: 0.8125rem;
+    --app-text-base: 0.9375rem;
+    --app-text-md: 1.0625rem;
+    --app-text-lg: 1.25rem;
+    --app-text-3xl: 2.125rem;
+    --app-tracking-tight: -0.03em;
+    --app-tracking-snug: -0.015em;
+}
+
+/* Mirrors $breakpoint-compact in _layout.scss. */
+@media (max-width: 360px) {
+    :root {
+        --app-gutter: 16px;
+        --app-nav-inset: 8px;
+    }
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-mode]) {
+        --app-surround: oklch(0.1 0.006 150);
+        --app-surface: oklch(0.145 0.006 150);
+        --app-text: oklch(0.965 0.004 150);
+        --app-text-muted: oklch(0.75 0.01 150);
+        --app-avatar-text: oklch(0.18 0.04 158);
+        --app-focus-ring: oklch(0.75 0.15 157 / 0.32);
+        --app-shell-shadow: 0 18px 48px oklch(0 0 0 / 0.3);
+
+        --app-nav-active: oklch(0.26 0.018 155 / 0.76);
+        --app-nav-active-shadow: none;
+
+        --app-glass-tint: oklch(0.22 0.006 150 / 0.78);
+        --app-glass-border: oklch(1 0 0 / 0.1);
+        --app-glass-rim: none;
+        --app-glass-sheen: none;
+        --app-glass-shadow: none;
+
+        --app-card: oklch(0.195 0.006 150);
+        --app-sunken: oklch(0.235 0.006 150);
+        --app-overlay: oklch(0.06 0.004 150 / 0.66);
+        --app-skeleton: oklch(0.27 0.007 150);
+        --app-shadow-float: 0 6px 18px oklch(0 0 0 / 0.24);
+        --app-shadow-raised: 0 10px 28px oklch(0 0 0 / 0.3);
+        --app-shadow-lg: 0 18px 48px oklch(0 0 0 / 0.4);
+    }
+}
+
+:root[data-mode="dark"] {
+    --app-surround: oklch(0.1 0.006 150);
+    --app-surface: oklch(0.145 0.006 150);
+    --app-text: oklch(0.965 0.004 150);
+    --app-text-muted: oklch(0.75 0.01 150);
+    --app-avatar-text: oklch(0.18 0.04 158);
+    --app-focus-ring: oklch(0.75 0.15 157 / 0.32);
+    --app-shell-shadow: 0 18px 48px oklch(0 0 0 / 0.3);
+
+    --app-nav-active: oklch(0.26 0.018 155 / 0.76);
+    --app-nav-active-shadow: none;
+
+    --app-glass-tint: oklch(0.22 0.006 150 / 0.78);
+    --app-glass-border: oklch(1 0 0 / 0.1);
+    --app-glass-rim: none;
+    --app-glass-sheen: none;
+    --app-glass-shadow: none;
+
+    --app-card: oklch(0.195 0.006 150);
+    --app-sunken: oklch(0.235 0.006 150);
+    --app-overlay: oklch(0.06 0.004 150 / 0.66);
+    --app-skeleton: oklch(0.27 0.007 150);
+    --app-shadow-float: 0 6px 18px oklch(0 0 0 / 0.24);
+    --app-shadow-raised: 0 10px 28px oklch(0 0 0 / 0.3);
+    --app-shadow-lg: 0 18px 48px oklch(0 0 0 / 0.4);
 }

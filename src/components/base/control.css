@@ -1,0 +1,21 @@
+.control {
+    width: 100%;
+    min-width: 0;
+    height: 54px;
+    padding: 0 18px;
+    border: 1px solid transparent;
+    border-radius: 14px;
+    color: var(--color-foreground);
+    background: var(--color-surface);
+    transition: background 120ms ease, border-color 120ms ease;
+}
+
+.control[aria-invalid="true"] {
+    border-color: var(--color-danger-foreground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .control {
+        transition: none;
+    }
+}

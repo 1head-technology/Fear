@@ -7,6 +7,11 @@ import vue from "eslint-plugin-vue";
 export default tseslint.config(
     {
         ignores: [
+            ".agents/**",
+            ".claude/**",
+            ".codex/**",
+            ".impeccable/**",
+            "agent/**",
             "dist/**",
             "node_modules/**",
             "Design System/**",
@@ -19,7 +24,7 @@ export default tseslint.config(
     ...tseslint.configs.recommended,
     ...vue.configs["flat/recommended"],
     {
-        files: ["eslint.config.js", "vite.config.ts"],
+        files: ["eslint.config.js", "vite.config.ts", "tests/**/*.mjs"],
         languageOptions: {
             globals: globals.node,
         },
@@ -36,6 +41,7 @@ export default tseslint.config(
             "src/**/*.{js,ts,vue}",
             "public/**/*.js",
             "vite.config.ts",
+            "tests/**/*.mjs",
         ],
         plugins: {
             "@stylistic": stylistic,
@@ -46,7 +52,7 @@ export default tseslint.config(
         },
     },
     {
-        files: ["src/**/*.{js,ts}", "public/**/*.js", "vite.config.ts"],
+        files: ["src/**/*.{js,ts}", "public/**/*.js", "vite.config.ts", "tests/**/*.mjs"],
         rules: {
             "@stylistic/indent": ["error", 4, { SwitchCase: 1 }],
         },

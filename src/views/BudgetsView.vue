@@ -1,0 +1,13 @@
+<template>
+    <section
+        class="app-page"
+        aria-labelledby="budgets-title"
+    >
+        <h1
+            id="budgets-title"
+            class="sr-only"
+        >
+            Budgets
+        </h1>
+    </section>
+</template>

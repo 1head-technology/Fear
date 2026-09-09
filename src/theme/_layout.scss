@@ -1,0 +1,30 @@
+/* Compile-time layout tokens. Media queries cannot read custom properties,
+   so breakpoints live here while themeable values live in tokens.css. */
+
+$breakpoint-compact: 360px;
+$breakpoint-shell: 520px;
+$breakpoint-form: 600px;
+
+@mixin compact {
+    @media (max-width: $breakpoint-compact) {
+        @content;
+    }
+}
+
+@mixin above-shell {
+    @media (min-width: $breakpoint-shell + 1) {
+        @content;
+    }
+}
+
+@mixin form-compact {
+    @media (max-width: $breakpoint-form) {
+        @content;
+    }
+}
+
+@mixin reduced-motion {
+    @media (prefers-reduced-motion: reduce) {
+        @content;
+    }
+}

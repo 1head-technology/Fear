@@ -1,0 +1,13 @@
+<template>
+    <section
+        class="app-page"
+        aria-labelledby="goals-title"
+    >
+        <h1
+            id="goals-title"
+            class="sr-only"
+        >
+            Goals
+        </h1>
+    </section>
+</template>
