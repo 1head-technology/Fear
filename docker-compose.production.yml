@@ -3,7 +3,8 @@ services:
         build:
             context: .
             dockerfile: Dockerfile
-        container_name: fear-web
+        image: fear
+        container_name: vue-frontend
         restart: unless-stopped
         ports:
             - "${FEAR_HTTP_PORT:-80}:80"
