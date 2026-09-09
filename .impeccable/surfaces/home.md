@@ -21,4 +21,8 @@ Account loading, account-load failure with retry, and no accounts have explicit 
 
 The centered balance uses `clamp(2.125rem, 9vw, 2.75rem)`, weight 650, and tabular numerals. This larger figure is a Home-specific expression of the Revolut brief, not a change to the global typography scale. The transaction list uses the existing softly lifted card language and semantic theme colors. Liquid glass remains in the existing shell header and navigation.
 
-No new system decisions are introduced. `DESIGN.md` and `.impeccable/design.json` remain authoritative and unchanged by this surface record.
+The home background has a user-approved aurora wash: two slow, overlapping fields of light derived from the active brand hue, with a static surface veil behind the balance and a fade toward the transaction list. This is a Home-specific exception to the global restriction on decorative gradients. Content cards remain opaque, and other routes retain the quiet surface.
+
+The wash runs automatically with staggered 12- and 15-second cycles, beginning mid-motion. There is no manual pause control or saved pause preference. Reduced-motion preference removes animation; forced-colors mode removes the decoration. Animation pauses when the page is hidden or the field is offscreen. The effect uses CSS transforms without dependencies or a rendering loop.
+
+`DESIGN.md` and `.impeccable/design.json` remain authoritative for the shared design system.
