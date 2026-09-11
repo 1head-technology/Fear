@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+    <title id="title">Fear</title>
+    <rect width="512" height="512" rx="112" fill="#2c6b55" />
+    <path fill="#f7f8f4" d="M154 112h220v72H242v56h112v70H242v90h-88z" />
+</svg>

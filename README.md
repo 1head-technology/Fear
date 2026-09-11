@@ -16,6 +16,10 @@ npm run dev
 
 Vite runs at `http://localhost:3000` and proxies `/api/v1` to Prostamol. Configure another API endpoint with `VITE_API_BASE_URL`; see `.env.example`.
 
+## Progressive web app
+
+Fear is installable through the browser's native install controls when served over HTTPS (or on localhost). It caches only its application shell and static assets so the interface can open after a previous visit without a connection. Financial data, authentication, and all writes remain online-only and are never cached or queued by the service worker.
+
 Useful commands:
 
 ```sh
