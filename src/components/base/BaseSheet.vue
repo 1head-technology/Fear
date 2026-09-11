@@ -172,6 +172,7 @@
         display: flex;
         align-items: flex-end;
         justify-content: center;
+        overflow: hidden;
         background: var(--app-overlay);
     }
 
@@ -236,6 +237,7 @@
     .sheet-body {
         min-height: 0;
         padding-bottom: calc(var(--app-space-6) + env(safe-area-inset-bottom));
+        overflow-x: hidden;
         overflow-y: auto;
         overscroll-behavior: contain;
     }
