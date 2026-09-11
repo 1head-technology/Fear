@@ -233,17 +233,63 @@
                     </ul>
                 </div>
             </section>
+
+            <div class="quick-entry-positioner">
+                <BaseButton
+                    class="quick-entry-button"
+                    type="button"
+                    @click="openTransactionSheet"
+                >
+                    <Plus
+                        :size="19"
+                        :stroke-width="2.4"
+                        aria-hidden="true"
+                    />
+                    Add expense
+                </BaseButton>
+            </div>
         </template>
+
+        <p
+            class="sr-only"
+            role="status"
+            aria-live="polite"
+        >
+            {{ transactionStatus }}
+        </p>
+
+        <NewTransactionSheet
+            v-if="accounts.length > 0"
+            :open="isTransactionSheetOpen"
+            :busy="transactionSubmitting"
+            :submit-error="transactionSubmitError"
+            :accounts="accounts"
+            :default-account-id="selectedAccount?.id ?? ''"
+            :categories="categories"
+            :categories-loading="categoriesLoading"
+            :categories-error="categoriesError"
+            @close="closeTransactionSheet"
+            @retry-categories="loadCategories"
+            @submit="submitTransaction"
+        />
     </section>
 </template>
 
 <script setup lang="ts">
     import { computed, onMounted, onScopeDispose, ref, watch } from "vue";
     import { RouterLink } from "vue-router";
-    import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, ChevronLeft, ChevronRight } from "@lucide/vue";
+    import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, ChevronLeft, ChevronRight, Plus } from "@lucide/vue";
     import BaseButton from "../components/base/BaseButton.vue";
     import HomeAurora from "../components/layout/HomeAurora.vue";
-    import { transactionsApi, type Transaction, type TransactionType } from "../api/transactions";
+    import NewTransactionSheet from "../components/transactions/NewTransactionSheet.vue";
+    import { categoriesApi, type Category } from "../api/categories";
+    import { ApiError } from "../api/error";
+    import {
+        transactionsApi,
+        type RecordTransactionRequest,
+        type Transaction,
+        type TransactionType,
+    } from "../api/transactions";
     import { useAccounts } from "../composables/useAccounts";
     import { accountTypeLabel } from "../utils/accounts";
     import { formatMoney } from "../utils/money";
@@ -255,7 +301,16 @@
     const transactions = ref<Transaction[]>([]);
     const transactionsLoading = ref(false);
     const transactionsError = ref("");
+    const categories = ref<Category[]>([]);
+    const categoriesLoading = ref(false);
+    const categoriesError = ref("");
+    const isTransactionSheetOpen = ref(false);
+    const transactionSubmitting = ref(false);
+    const transactionSubmitError = ref("");
+    const transactionStatus = ref("");
     let transactionController: AbortController | undefined;
+    let categoryController: AbortController | undefined;
+    let recordController: AbortController | undefined;
 
     const typeLabels: Record<TransactionType, string> = {
         INCOME: "Income",
@@ -294,6 +349,99 @@
     function syncSelection(): void {
         if (carousel.value && carousel.value.clientWidth > 0) {
             selectedIndex.value = Math.min(accounts.value.length - 1, Math.max(0, Math.round(carousel.value.scrollLeft / carousel.value.clientWidth)));
+        }
+    }
+
+    function describeTransactionError(error: unknown, fallback: string): string {
+        if (error instanceof ApiError && error.status === 0) {
+            return "We couldn't connect. Check your connection and try again.";
+        }
+
+        return fallback;
+    }
+
+    async function loadCategories(): Promise<void> {
+        categoryController?.abort();
+        const controller = new AbortController();
+        categoryController = controller;
+        categoriesLoading.value = true;
+        categoriesError.value = "";
+
+        try {
+            const result = await categoriesApi.list(controller.signal);
+
+            if (!controller.signal.aborted) {
+                categories.value = result;
+            }
+        }
+        catch (error) {
+            if (!controller.signal.aborted) {
+                categoriesError.value = describeTransactionError(
+                    error,
+                    "We couldn't load your categories. Please try again.",
+                );
+            }
+        }
+        finally {
+            if (!controller.signal.aborted) {
+                categoriesLoading.value = false;
+            }
+        }
+    }
+
+    function openTransactionSheet(): void {
+        transactionSubmitError.value = "";
+        transactionStatus.value = "";
+        isTransactionSheetOpen.value = true;
+
+        if (categories.value.length === 0 && !categoriesLoading.value) {
+            void loadCategories();
+        }
+    }
+
+    function closeTransactionSheet(): void {
+        if (!transactionSubmitting.value) {
+            isTransactionSheetOpen.value = false;
+        }
+    }
+
+    async function submitTransaction(payload: RecordTransactionRequest): Promise<void> {
+        if (transactionSubmitting.value) {
+            return;
+        }
+
+        transactionSubmitting.value = true;
+        transactionSubmitError.value = "";
+        recordController = new AbortController();
+
+        try {
+            await transactionsApi.record(payload, recordController.signal);
+            const accountIndex = accounts.value.findIndex((account) => account.id === payload.accountId);
+            const account = accounts.value[accountIndex];
+            const accountWasSelected = selectedAccount.value?.id === payload.accountId;
+
+            isTransactionSheetOpen.value = false;
+            transactionStatus.value = `${payload.type === "EXPENSE" ? "Expense" : "Income"} added to ${account?.name ?? "account"}.`;
+
+            if (accountIndex >= 0 && !accountWasSelected) {
+                selectAccount(accountIndex);
+            }
+            else {
+                void loadTransactions();
+            }
+
+            void retryBalance(payload.accountId);
+        }
+        catch (error) {
+            if (!recordController.signal.aborted) {
+                transactionSubmitError.value = describeTransactionError(
+                    error,
+                    `We couldn't add this ${payload.type.toLowerCase()}. Please try again.`,
+                );
+            }
+        }
+        finally {
+            transactionSubmitting.value = false;
         }
     }
 
@@ -336,10 +484,16 @@
     });
     onScopeDispose(() => {
         transactionController?.abort();
+        categoryController?.abort();
+        recordController?.abort();
     });
 </script>
 
 <style scoped lang="scss">
+    .home-page {
+        padding-bottom: 64px;
+    }
+
     .transactions-header {
         display: flex;
         align-items: center;
@@ -577,5 +731,32 @@
 
     .transaction-notice p {
         margin: 8px 0 0;
+    }
+
+    .quick-entry-positioner {
+        position: fixed;
+        z-index: 19;
+        bottom: calc(max(var(--app-nav-inset), env(safe-area-inset-bottom)) + 78px);
+        left: 50%;
+        display: flex;
+        justify-content: flex-end;
+        width: min(
+            calc(100% - (2 * var(--app-nav-inset))),
+            calc(var(--app-shell-width) - (2 * var(--app-nav-inset)))
+        );
+        pointer-events: none;
+        transform: translateX(-50%);
+    }
+
+    .quick-entry-button {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: auto;
+        min-height: 50px;
+        padding: 12px 18px;
+        border-radius: 999px;
+        box-shadow: var(--app-shadow-raised);
+        pointer-events: auto;
     }
 </style>
