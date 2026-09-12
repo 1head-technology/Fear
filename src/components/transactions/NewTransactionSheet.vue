@@ -1,7 +1,7 @@
 <template>
     <BaseSheet
         :open="open"
-        :title="sheetTitle"
+        title="Add transaction"
         title-id="new-transaction-title"
         initial-focus="#transaction-amount"
         @close="emit('close')"
@@ -9,146 +9,220 @@
         <BaseForm
             :busy="busy"
             :submit-error="submitError"
-            :validate="validateTransaction"
-            @submit="handleSubmit"
+            :validate="validateCurrentStep"
+            @submit="handleFormSubmit"
         >
             <template #default="{ errors, clearError }">
-                <div class="type-field">
-                    <span id="transaction-type-label">Transaction type</span>
+                <div class="flow-progress">
+                    <span class="sr-only">Step {{ currentStep }} of 2</span>
+                    <span
+                        v-for="step in 2"
+                        :key="step"
+                        class="flow-progress__segment"
+                        :class="{ 'is-complete': step <= currentStep }"
+                        aria-hidden="true"
+                    />
+                </div>
+
+                <Transition
+                    name="step"
+                    mode="out-in"
+                >
                     <div
-                        class="type-control"
-                        role="group"
-                        aria-labelledby="transaction-type-label"
+                        v-if="currentStep === 1"
+                        key="amount"
+                        class="step-panel amount-step"
+                    >
+                        <div class="type-field">
+                            <span id="transaction-type-label">Transaction type</span>
+                            <div
+                                class="type-control"
+                                role="group"
+                                aria-labelledby="transaction-type-label"
+                            >
+                                <button
+                                    v-for="option in transactionTypes"
+                                    :key="option.value"
+                                    type="button"
+                                    class="type-option"
+                                    :class="{ 'is-selected': form.type === option.value }"
+                                    :aria-pressed="form.type === option.value"
+                                    @click="selectType(option.value, clearError)"
+                                >
+                                    <component
+                                        :is="option.icon"
+                                        :size="18"
+                                        :stroke-width="2"
+                                        aria-hidden="true"
+                                    />
+                                    {{ option.label }}
+                                </button>
+                            </div>
+                        </div>
+
+                        <BaseInput
+                            id="transaction-amount"
+                            v-model="form.amount"
+                            class="amount-field"
+                            label="Amount"
+                            name="amount"
+                            inputmode="decimal"
+                            autocomplete="off"
+                            :spellcheck="false"
+                            required
+                            placeholder="0.00"
+                            :error="errors.amount"
+                            @input="clearError('amount')"
+                        >
+                            <template #suffix>
+                                <span class="currency-suffix">{{ selectedAccount?.currency }}</span>
+                            </template>
+                        </BaseInput>
+                    </div>
+
+                    <div
+                        v-else
+                        key="details"
+                        class="step-panel details-step"
                     >
                         <button
-                            v-for="option in transactionTypes"
-                            :key="option.value"
                             type="button"
-                            class="type-option"
-                            :class="{ 'is-selected': form.type === option.value }"
-                            :aria-pressed="form.type === option.value"
-                            @click="selectType(option.value, clearError)"
+                            class="back-action"
+                            @click="goToAmount"
                         >
-                            <component
-                                :is="option.icon"
+                            <ArrowLeft
                                 :size="18"
+                                :stroke-width="2.2"
+                                aria-hidden="true"
+                            />
+                            Back to amount
+                        </button>
+
+                        <div class="transaction-summary">
+                            <div>
+                                <p>{{ typeLabel }}</p>
+                                <strong>{{ formattedAmount }}</strong>
+                            </div>
+                        </div>
+
+                        <div class="selection-field">
+                            <button
+                                type="button"
+                                class="selection-trigger category-trigger"
+                                :class="{ 'has-value': selectedCategory }"
+                                :disabled="categoryUnavailable"
+                                :aria-invalid="Boolean(errors.categoryId)"
+                                :aria-describedby="errors.categoryId ? 'transaction-category-error' : undefined"
+                                :aria-label="categoryButtonLabel"
+                                @click="openCategoryPicker(clearError)"
+                            >
+                                <span>{{ categoryValue }}</span>
+                                <ChevronRight
+                                    :size="19"
+                                    :stroke-width="2"
+                                    aria-hidden="true"
+                                />
+                            </button>
+                            <p
+                                v-if="errors.categoryId"
+                                id="transaction-category-error"
+                                class="field-error"
+                            >
+                                {{ errors.categoryId }}
+                            </p>
+                        </div>
+
+                        <div
+                            v-if="categoriesError"
+                            class="category-status is-error"
+                            role="alert"
+                        >
+                            <p>{{ categoriesError }}</p>
+                            <button
+                                type="button"
+                                class="retry-action"
+                                @click="emit('retryCategories')"
+                            >
+                                Try again
+                            </button>
+                        </div>
+                        <p
+                            v-else-if="!categoriesLoading && matchingCategories.length === 0"
+                            class="category-status"
+                            role="status"
+                        >
+                            No {{ typeName }} categories are available yet.
+                        </p>
+
+                        <div class="selection-field">
+                            <button
+                                type="button"
+                                class="selection-trigger has-value"
+                                :aria-invalid="Boolean(errors.accountId)"
+                                :aria-describedby="errors.accountId ? 'transaction-account-error' : undefined"
+                                @click="openAccountPicker(clearError)"
+                            >
+                                <span>
+                                    <small>Account</small>
+                                    <strong>{{ selectedAccount?.name || "Choose an account" }}</strong>
+                                </span>
+                                <ChevronRight
+                                    :size="19"
+                                    :stroke-width="2"
+                                    aria-hidden="true"
+                                />
+                            </button>
+                            <p
+                                v-if="errors.accountId"
+                                id="transaction-account-error"
+                                class="field-error"
+                            >
+                                {{ errors.accountId }}
+                            </p>
+                        </div>
+
+                        <div
+                            class="date-preview"
+                            aria-label="Transaction date"
+                        >
+                            <span>
+                                <small>Date</small>
+                                <strong>{{ formattedDate }}</strong>
+                            </span>
+                            <CalendarDays
+                                :size="19"
                                 :stroke-width="2"
                                 aria-hidden="true"
                             />
-                            {{ option.label }}
-                        </button>
+                        </div>
+
+                        <BaseField
+                            id="transaction-description"
+                            v-slot="{ describedBy }"
+                            label="Note · Optional"
+                        >
+                            <textarea
+                                id="transaction-description"
+                                v-model="form.description"
+                                class="note-control"
+                                name="description"
+                                autocomplete="off"
+                                placeholder="What was this for?"
+                                :aria-describedby="describedBy"
+                                @focus="revealNote"
+                            />
+                        </BaseField>
                     </div>
-                </div>
-
-                <BaseInput
-                    id="transaction-amount"
-                    v-model="form.amount"
-                    class="amount-field"
-                    label="Amount"
-                    name="amount"
-                    inputmode="decimal"
-                    autocomplete="off"
-                    :spellcheck="false"
-                    required
-                    placeholder="0.00"
-                    :error="errors.amount"
-                    @input="clearError('amount')"
-                >
-                    <template #suffix>
-                        <span class="currency-suffix">{{ selectedAccount?.currency }}</span>
-                    </template>
-                </BaseInput>
-
-                <BaseSelectInput
-                    id="transaction-account"
-                    v-model="form.accountId"
-                    label="Account"
-                    name="accountId"
-                    required
-                    :error="errors.accountId"
-                    @change="clearError('accountId')"
-                >
-                    <option
-                        v-for="account in accounts"
-                        :key="account.id"
-                        :value="account.id"
-                    >
-                        {{ account.name }} · {{ account.currency }}
-                    </option>
-                </BaseSelectInput>
-
-                <BaseSelectInput
-                    id="transaction-category"
-                    v-model="form.categoryId"
-                    label="Category"
-                    name="categoryId"
-                    required
-                    :disabled="categoryUnavailable"
-                    :error="errors.categoryId"
-                    @change="clearError('categoryId')"
-                >
-                    <option value="">
-                        {{ categoryPlaceholder }}
-                    </option>
-                    <option
-                        v-for="category in matchingCategories"
-                        :key="category.id"
-                        :value="category.id"
-                    >
-                        {{ category.name }}
-                    </option>
-                </BaseSelectInput>
-
-                <div
-                    v-if="categoriesError"
-                    class="category-status is-error"
-                    role="alert"
-                >
-                    <p>{{ categoriesError }}</p>
-                    <button
-                        type="button"
-                        class="retry-action"
-                        @click="emit('retryCategories')"
-                    >
-                        Try again
-                    </button>
-                </div>
-                <p
-                    v-else-if="!categoriesLoading && matchingCategories.length === 0"
-                    class="category-status"
-                    role="status"
-                >
-                    No {{ form.type.toLowerCase() }} categories are available yet.
-                </p>
-
-                <BaseInput
-                    id="transaction-date"
-                    v-model="form.date"
-                    label="Date"
-                    name="date"
-                    type="date"
-                    required
-                    :error="errors.date"
-                    @input="clearError('date')"
-                />
-
-                <BaseInput
-                    id="transaction-description"
-                    v-model="form.description"
-                    label="Note"
-                    name="description"
-                    autocomplete="off"
-                    placeholder="Optional"
-                />
+                </Transition>
             </template>
 
             <template #actions>
                 <div class="sheet-actions">
                     <BaseButton
                         type="submit"
-                        :disabled="busy || categoryUnavailable"
+                        :disabled="busy || (currentStep === 2 && categoryUnavailable)"
                     >
-                        {{ submitLabel }}
+                        {{ actionLabel }}
                     </BaseButton>
                     <span
                         class="sr-only"
@@ -157,25 +231,53 @@
                 </div>
             </template>
         </BaseForm>
+
+        <TransactionCategoryPicker
+            :open="categoryPickerOpen"
+            :type="form.type"
+            :categories="categories"
+            :selected-category-id="form.categoryId"
+            @close="categoryPickerOpen = false"
+            @select="selectCategory"
+        />
+
+        <TransactionAccountPicker
+            :open="accountPickerOpen"
+            :accounts="accounts"
+            :selected-account-id="form.accountId"
+            @close="accountPickerOpen = false"
+            @select="selectAccount"
+        />
     </BaseSheet>
 </template>
 
 <script setup lang="ts">
-    import { computed, reactive, watch } from "vue";
-    import { ArrowDownLeft, ArrowUpRight } from "@lucide/vue";
-    import BaseButton from "../base/BaseButton.vue";
-    import BaseForm from "../base/BaseForm.vue";
-    import BaseInput from "../base/BaseInput.vue";
-    import BaseSelectInput from "../base/BaseSelectInput.vue";
-    import BaseSheet from "../base/BaseSheet.vue";
+    import { computed, nextTick, reactive, ref, watch } from "vue";
+    import {
+        ArrowDownLeft,
+        ArrowLeft,
+        ArrowUpRight,
+        CalendarDays,
+        ChevronRight,
+    } from "@lucide/vue";
     import type { Account } from "../../api/accounts";
     import type { Category, CategoryType } from "../../api/categories";
     import type { RecordTransactionRequest } from "../../api/transactions";
+    import { formatMoney } from "../../utils/money";
     import {
-        categoriesForType,
         isPositiveTransactionAmount,
         localDateValue,
+        searchTransactionCategories,
     } from "../../utils/transactions";
+    import BaseButton from "../base/BaseButton.vue";
+    import BaseField from "../base/BaseField.vue";
+    import BaseForm from "../base/BaseForm.vue";
+    import BaseInput from "../base/BaseInput.vue";
+    import BaseSheet from "../base/BaseSheet.vue";
+    import TransactionAccountPicker from "./TransactionAccountPicker.vue";
+    import TransactionCategoryPicker from "./TransactionCategoryPicker.vue";
+
+    type FlowStep = 1 | 2;
 
     const props = defineProps<{
         open: boolean;
@@ -198,7 +300,14 @@
         { value: "EXPENSE" as const, label: "Expense", icon: ArrowUpRight },
         { value: "INCOME" as const, label: "Income", icon: ArrowDownLeft },
     ];
-    const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+    const dateFormatter = new Intl.DateTimeFormat(undefined, {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+    });
+    const currentStep = ref<FlowStep>(1);
+    const accountPickerOpen = ref(false);
+    const categoryPickerOpen = ref(false);
     const form = reactive({
         type: "EXPENSE" as CategoryType,
         amount: "",
@@ -209,12 +318,22 @@
     });
 
     const selectedAccount = computed(() => props.accounts.find((account) => account.id === form.accountId));
-    const matchingCategories = computed(() => categoriesForType(props.categories, form.type)
-        .sort((first, second) => collator.compare(first.name, second.name)));
+    const matchingCategories = computed(() => searchTransactionCategories(props.categories, form.type, ""));
+    const selectedCategory = computed(() => matchingCategories.value
+        .find((category) => category.id === form.categoryId));
     const categoryUnavailable = computed(() => props.categoriesLoading
         || Boolean(props.categoriesError)
         || matchingCategories.value.length === 0);
-    const categoryPlaceholder = computed(() => {
+    const typeName = computed(() => form.type.toLowerCase());
+    const typeLabel = computed(() => form.type === "EXPENSE" ? "Expense" : "Income");
+    const actionLabel = computed(() => {
+        if (currentStep.value === 1) {
+            return "Continue";
+        }
+
+        return props.busy ? `Adding ${typeName.value}…` : `Add ${typeName.value}`;
+    });
+    const categoryValue = computed(() => {
         if (props.categoriesLoading) {
             return "Loading categories…";
         }
@@ -223,13 +342,38 @@
             return "Categories unavailable";
         }
 
-        return `Choose ${form.type.toLowerCase()} category`;
+        if (matchingCategories.value.length === 0) {
+            return `No ${typeName.value} categories available`;
+        }
+
+        return selectedCategory.value?.name ?? "Choose a category";
     });
-    const typeName = computed(() => form.type.toLowerCase());
-    const sheetTitle = computed(() => `Add ${typeName.value}`);
-    const submitLabel = computed(() => props.busy ? `Adding ${typeName.value}…` : sheetTitle.value);
+    const categoryButtonLabel = computed(() => selectedCategory.value
+        ? `Category: ${selectedCategory.value.name}. Change category`
+        : categoryValue.value);
+    const formattedAmount = computed(() => {
+        if (!selectedAccount.value || !isPositiveTransactionAmount(form.amount)) {
+            return form.amount;
+        }
+
+        return formatMoney(form.amount.trim(), selectedAccount.value.currency);
+    });
+    const formattedDate = computed(() => {
+        if (!form.date) {
+            return "Choose a date";
+        }
+
+        if (form.date === localDateValue()) {
+            return "Today";
+        }
+
+        return dateFormatter.format(new Date(`${form.date}T12:00:00`));
+    });
 
     function resetForm(): void {
+        currentStep.value = 1;
+        accountPickerOpen.value = false;
+        categoryPickerOpen.value = false;
         form.type = "EXPENSE";
         form.amount = "";
         form.accountId = props.accounts.some((account) => account.id === props.defaultAccountId)
@@ -253,22 +397,37 @@
         clearError("categoryId");
     }
 
-    function validateTransaction(): Record<string, string> {
-        const selectedCategory = props.categories.find((category) => category.id === form.categoryId);
+    function validateCurrentStep(): Record<string, string> {
+        if (currentStep.value === 1) {
+            return {
+                amount: isPositiveTransactionAmount(form.amount)
+                    ? ""
+                    : "Enter an amount greater than zero, like 24.50.",
+            };
+        }
+
+        const categoryMatchesType = selectedCategory.value?.type === form.type;
 
         return {
-            amount: isPositiveTransactionAmount(form.amount)
-                ? ""
-                : "Enter an amount greater than zero, like 24.50.",
             accountId: selectedAccount.value ? "" : "Choose an account.",
-            categoryId: selectedCategory?.type === form.type
-                ? ""
-                : `Choose an ${typeName.value} category.`,
+            categoryId: categoryMatchesType ? "" : `Choose an ${typeName.value} category.`,
             date: form.date ? "" : "Choose a date.",
         };
     }
 
-    function handleSubmit(): void {
+    function handleFormSubmit(): void {
+        if (currentStep.value === 1) {
+            currentStep.value = 2;
+            void nextTick(() => {
+                document.querySelector<HTMLElement>(".back-action")?.focus();
+            });
+            return;
+        }
+
+        submitTransaction();
+    }
+
+    function submitTransaction(): void {
         const account = selectedAccount.value;
 
         if (!account) {
@@ -293,6 +452,41 @@
         emit("submit", payload);
     }
 
+    function goToAmount(): void {
+        currentStep.value = 1;
+        void nextTick(() => {
+            document.querySelector<HTMLInputElement>("#transaction-amount")?.focus();
+        });
+    }
+
+    function openCategoryPicker(clearError: (field: string) => void): void {
+        clearError("categoryId");
+        categoryPickerOpen.value = true;
+    }
+
+    function selectCategory(categoryId: string): void {
+        form.categoryId = categoryId;
+        categoryPickerOpen.value = false;
+    }
+
+    function openAccountPicker(clearError: (field: string) => void): void {
+        clearError("accountId");
+        accountPickerOpen.value = true;
+    }
+
+    function selectAccount(accountId: string): void {
+        form.accountId = accountId;
+        accountPickerOpen.value = false;
+    }
+
+    function revealNote(event: FocusEvent): void {
+        const textarea = event.currentTarget;
+
+        if (textarea instanceof HTMLTextAreaElement) {
+            textarea.scrollIntoView({ block: "center" });
+        }
+    }
+
     watch(() => props.open, (open) => {
         if (open) {
             resetForm();
@@ -309,7 +503,35 @@
 <style scoped lang="scss">
     @use "../../theme/layout" as *;
 
-    .type-field {
+    .flow-progress {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+        margin-bottom: 26px;
+    }
+
+    .flow-progress__segment {
+        height: 4px;
+        border-radius: 999px;
+        background: var(--app-sunken);
+        transition: background 160ms var(--app-ease);
+    }
+
+    .flow-progress__segment.is-complete {
+        background: var(--color-primary);
+    }
+
+    .step-panel {
+        display: grid;
+        gap: 24px;
+    }
+
+    .details-step {
+        padding-bottom: 82px;
+    }
+
+    .type-field,
+    .selection-field {
         display: grid;
         gap: 8px;
     }
@@ -363,6 +585,121 @@
         transform: translateY(-50%);
     }
 
+    .back-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        width: fit-content;
+        min-height: 44px;
+        margin: -12px 0 -10px -10px;
+        padding: 0 10px;
+        border: 0;
+        border-radius: var(--app-radius-md);
+        background: transparent;
+        color: var(--color-primary);
+        font-weight: 650;
+    }
+
+    .transaction-summary {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        padding: 16px;
+        border-radius: var(--app-radius-xl);
+        background: var(--app-sunken);
+    }
+
+    .transaction-summary div {
+        min-width: 0;
+    }
+
+    .transaction-summary p,
+    .transaction-summary strong {
+        display: block;
+        margin: 0;
+    }
+
+    .transaction-summary p {
+        margin-bottom: 2px;
+        color: var(--app-text-muted);
+        font-size: var(--app-text-sm);
+    }
+
+    .transaction-summary strong {
+        font-size: var(--app-text-xl);
+        font-variant-numeric: tabular-nums;
+        letter-spacing: var(--app-tracking-tight);
+        overflow-wrap: anywhere;
+    }
+
+    .selection-trigger,
+    .date-preview {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        width: 100%;
+        min-height: 58px;
+        padding: 13px 16px;
+        border: 0;
+        border-radius: var(--app-radius-lg);
+        background: var(--app-sunken);
+        color: var(--app-text-muted);
+        font: inherit;
+        font-weight: 600;
+        text-align: left;
+    }
+
+    .selection-trigger.has-value {
+        color: var(--app-text);
+    }
+
+    .selection-trigger > span,
+    .date-preview > span {
+        display: grid;
+        min-width: 0;
+        gap: 3px;
+    }
+
+    .selection-trigger small,
+    .date-preview small {
+        color: var(--app-text-muted);
+        font-size: 12px;
+        font-weight: 500;
+    }
+
+    .selection-trigger strong,
+    .date-preview strong {
+        overflow: hidden;
+        color: var(--app-text);
+        font-size: var(--app-text-sm);
+        font-weight: 650;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .selection-trigger svg,
+    .date-preview svg {
+        flex: 0 0 auto;
+        color: var(--app-text-muted);
+    }
+
+    .selection-trigger:disabled {
+        cursor: not-allowed;
+        opacity: 0.7;
+    }
+
+    .selection-trigger[aria-invalid="true"] {
+        box-shadow: inset 0 0 0 1px var(--color-danger-foreground);
+    }
+
+    .field-error {
+        margin: 0;
+        color: var(--color-danger-foreground);
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
     .category-status {
         margin: -12px 0 0;
         padding: 14px 16px;
@@ -393,6 +730,34 @@
         font-weight: 650;
     }
 
+    .date-preview {
+        cursor: default;
+    }
+
+    .note-control {
+        width: 100%;
+        min-width: 0;
+        min-height: 112px;
+        padding: 15px 18px;
+        resize: vertical;
+        border: 1px solid transparent;
+        border-radius: var(--app-radius-lg);
+        background: var(--app-sunken);
+        color: var(--app-text);
+        font: inherit;
+        line-height: 1.5;
+        scroll-margin-block: 110px;
+        transition: background 120ms var(--app-ease), border-color 120ms var(--app-ease);
+    }
+
+    .note-control::placeholder {
+        color: var(--app-text-muted);
+    }
+
+    .note-control:focus {
+        background: var(--app-card);
+    }
+
     .sheet-actions {
         position: sticky;
         bottom: 0;
@@ -402,17 +767,41 @@
     }
 
     :deep(.amount-field input) {
-        height: 70px;
+        height: 76px;
         padding-right: 76px;
-        font-size: var(--app-text-2xl);
+        font-size: clamp(2rem, 9vw, 2.5rem);
         font-weight: 650;
         font-variant-numeric: tabular-nums;
         letter-spacing: var(--app-tracking-tight);
     }
 
+    .step-enter-active,
+    .step-leave-active {
+        transition: opacity 120ms var(--app-ease), transform 140ms var(--app-ease);
+    }
+
+    .step-enter-from {
+        opacity: 0;
+        transform: translateX(12px);
+    }
+
+    .step-leave-to {
+        opacity: 0;
+        transform: translateX(-8px);
+    }
+
     @include reduced-motion {
-        .type-option {
+        .flow-progress__segment,
+        .type-option,
+        .note-control,
+        .step-enter-active,
+        .step-leave-active {
             transition: none;
+        }
+
+        .step-enter-from,
+        .step-leave-to {
+            transform: none;
         }
     }
 </style>

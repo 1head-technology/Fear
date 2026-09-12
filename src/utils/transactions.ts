@@ -21,3 +21,20 @@ export function categoriesForType(
 ): Category[] {
     return categories.filter((category) => category.type === type);
 }
+
+const categoryCollator = new Intl.Collator(undefined, {
+    numeric: true,
+    sensitivity: "base",
+});
+
+export function searchTransactionCategories(
+    categories: readonly Category[],
+    type: CategoryType,
+    query: string,
+): Category[] {
+    const normalizedQuery = query.trim().toLocaleLowerCase();
+
+    return categoriesForType(categories, type)
+        .filter((category) => category.name.toLocaleLowerCase().includes(normalizedQuery))
+        .sort((first, second) => categoryCollator.compare(first.name, second.name));
+}

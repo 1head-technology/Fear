@@ -4,6 +4,7 @@ import {
     categoriesForType,
     isPositiveTransactionAmount,
     localDateValue,
+    searchTransactionCategories,
 } from "../src/utils/transactions.ts";
 
 test("transaction amounts must be positive decimal strings", () => {
@@ -28,4 +29,19 @@ test("transaction categories match the selected transaction type", () => {
 
     assert.deepEqual(categoriesForType(categories, "EXPENSE"), [categories[0]]);
     assert.deepEqual(categoriesForType(categories, "INCOME"), [categories[1]]);
+});
+
+test("transaction category search filters by type and name, then sorts results", () => {
+    const categories = [
+        { id: "travel", userId: null, name: "Travel 10", type: "EXPENSE", system: true },
+        { id: "salary", userId: null, name: "Salary", type: "INCOME", system: true },
+        { id: "transport", userId: null, name: "Travel 2", type: "EXPENSE", system: true },
+        { id: "food", userId: null, name: "Food", type: "EXPENSE", system: true },
+    ];
+
+    assert.deepEqual(
+        searchTransactionCategories(categories, "EXPENSE", " travel ").map((category) => category.id),
+        ["transport", "travel"],
+    );
+    assert.deepEqual(searchTransactionCategories(categories, "INCOME", "travel"), []);
 });
