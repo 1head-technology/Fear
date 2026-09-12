@@ -84,7 +84,6 @@
         width: 40px;
         height: 40px;
         place-items: center;
-        border: 2px solid var(--app-surface);
         border-radius: 50%;
         background: var(--color-primary);
         color: var(--color-on-primary);
@@ -99,14 +98,14 @@
     @media (hover: hover) and (pointer: fine) {
         .profile-link:hover {
             transform: translateY(-1px);
-            box-shadow: var(--app-avatar-shadow-hover);
+            box-shadow: var(--app-avatar-shadow);
         }
     }
 
     .profile-link:focus-visible {
         outline: 2px solid var(--color-primary);
         outline-offset: 3px;
-        box-shadow: var(--app-avatar-shadow);
+        box-shadow: none;
     }
 
     .profile-link:active {

@@ -732,6 +732,7 @@
         background: var(--app-sunken);
         color: var(--color-primary);
         transition: background-color 120ms var(--app-ease), transform 120ms var(--app-ease);
+        border: 1px solid var(--app-glass-border);
     }
 
     .quick-action__label {
