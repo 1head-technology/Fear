@@ -2,8 +2,15 @@
     <div class="navigation-positioner">
         <nav
             class="app-navigation"
+            :class="{ 'has-active-item': activeIndex >= 0 }"
+            :style="{ '--navigation-active-index': Math.max(activeIndex, 0) }"
             aria-label="Primary navigation"
         >
+            <span
+                ref="indicator"
+                class="navigation-indicator"
+                aria-hidden="true"
+            />
             <RouterLink
                 v-for="item in navigationItems"
                 :key="item.name"
@@ -24,7 +31,7 @@
 </template>
 
 <script setup lang="ts">
-    import { type Component } from "vue";
+    import { computed, onBeforeUnmount, onMounted, useTemplateRef, watch, type Component } from "vue";
     import { House, Target, Wallet, WalletCards} from "@lucide/vue";
     import { RouterLink, useRoute } from "vue-router";
 
@@ -41,6 +48,66 @@
         { name: "goals", label: "Goals", icon: Target },
         { name: "accounts", label: "Accounts", icon: Wallet },
     ];
+    const activeIndex = computed(() => {
+        return navigationItems.findIndex((item) => item.name === route.name);
+    });
+    const indicator = useTemplateRef<HTMLElement>("indicator");
+    let travelAnimation: Animation | undefined;
+    let reducedMotion: MediaQueryList | undefined;
+
+    function cancelTravel() {
+        travelAnimation?.cancel();
+        travelAnimation = undefined;
+    }
+
+    onMounted(() => {
+        reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+        reducedMotion.addEventListener("change", cancelTravel);
+    });
+
+    onBeforeUnmount(() => {
+        cancelTravel();
+        reducedMotion?.removeEventListener("change", cancelTravel);
+    });
+
+    watch(activeIndex, (destination, origin) => {
+        const element = indicator.value;
+
+        if (!element || destination < 0 || origin < 0 || reducedMotion?.matches) {
+            cancelTravel();
+            return;
+        }
+
+        const currentTransform = getComputedStyle(element).transform;
+        const matrix = new DOMMatrixReadOnly(currentTransform);
+        const width = element.offsetWidth;
+
+        if (width === 0) {
+            cancelTravel();
+            return;
+        }
+
+        const start = matrix.m41 / width;
+        const distance = destination - start;
+        const stretch = Math.min(Math.abs(distance), 3) * 0.25;
+
+        cancelTravel();
+        travelAnimation = element.animate([
+            { transform: currentTransform, offset: 0 },
+            {
+                transform: `translateX(${(start + distance * 0.45) * 100}%) scale(${1 + stretch}, 0.74)`,
+                offset: 0.4,
+            },
+            {
+                transform: `translateX(${(start + distance * 0.9) * 100}%) scale(0.96, 1.02)`,
+                offset: 0.75,
+            },
+            { transform: `translateX(${destination * 100}%) scale(1, 1)`, offset: 1 },
+        ], {
+            duration: 360 + Math.min(Math.abs(distance), 3) * 35,
+            easing: "cubic-bezier(0.22, 0.7, 0.25, 1)",
+        });
+    });
 </script>
 
 <style scoped lang="scss">
@@ -63,7 +130,9 @@
     }
 
     .app-navigation {
-        padding: 3px;
+        --navigation-padding: 3px;
+
+        padding: var(--navigation-padding);
 
         width: min(100%, 456px);
 
@@ -96,6 +165,9 @@
     }
 
     .navigation-link {
+        position: relative;
+        z-index: 1;
+
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -113,9 +185,26 @@
         line-height: 1;
         letter-spacing: -0.01em;
         text-decoration: none;
-        transition:
-            color 120ms var(--app-ease),
-            background 160ms var(--app-ease);
+        transition: color 120ms var(--app-ease);
+    }
+
+    .navigation-indicator {
+        position: absolute;
+        inset-block: var(--navigation-padding);
+        left: var(--navigation-padding);
+        width: calc((100% - 2 * var(--navigation-padding)) / 4);
+
+        border-radius: inherit;
+        background: var(--app-nav-active);
+        box-shadow: var(--app-nav-active-shadow);
+        opacity: 0;
+        pointer-events: none;
+        transform: translateX(calc(var(--navigation-active-index) * 100%));
+        transition: opacity 120ms var(--app-ease);
+    }
+
+    .app-navigation.has-active-item .navigation-indicator {
+        opacity: 1;
     }
 
     .navigation-link:hover {
@@ -124,15 +213,13 @@
     }
 
     .navigation-link[aria-current="page"] {
-        background: var(--app-nav-active);
-        box-shadow: var(--app-nav-active-shadow);
         color: var(--color-primary);
         font-weight: 650;
     }
 
     @include compact {
         .app-navigation {
-            padding: 6px;
+            --navigation-padding: 6px;
         }
 
         .navigation-link {
