@@ -156,26 +156,34 @@
             </section>
 
             <section
+                class="quick-actions"
+                aria-label="Quick actions"
+            >
+                <BaseButton
+                    class="quick-action"
+                    type="button"
+                    variant="ghost"
+                    size="small"
+                    @click="openTransactionSheet"
+                >
+                    <span
+                        class="quick-action__icon"
+                        aria-hidden="true"
+                    >
+                        <Plus
+                            :size="22"
+                            :stroke-width="2.2"
+                        />
+                    </span>
+                    <span class="quick-action__label">Add transaction</span>
+                </BaseButton>
+            </section>
+
+            <section
                 v-if="selectedAccount"
                 class="transactions-section"
-                aria-labelledby="transactions-title"
+                aria-label="Recent transactions"
             >
-                <header class="transactions-header">
-                    <div>
-                        <h2 id="transactions-title">
-                            Transactions
-                        </h2>
-                        <p class="transactions-account">
-                            {{ selectedAccount.name }}
-                        </p>
-                    </div>
-                    <RouterLink
-                        class="text-action"
-                        :to="{ name: 'transactions', query: { accountId: selectedAccount.id } }"
-                    >
-                        Show all
-                    </RouterLink>
-                </header>
                 <div
                     class="transactions-card"
                     :aria-busy="transactionsLoading"
@@ -241,24 +249,17 @@
                                 :class="{ 'is-incoming': isIncoming(transaction) }"
                             >{{ signedAmount(transaction) }}</span>
                         </li>
+                        <li>
+                            <RouterLink
+                                class="text-action transactions-all-action"
+                                :to="{ name: 'transactions', query: { accountId: selectedAccount.id } }"
+                            >
+                                Show all
+                            </RouterLink>
+                        </li>
                     </ul>
                 </div>
             </section>
-
-            <div class="quick-entry-positioner">
-                <BaseButton
-                    class="quick-entry-button"
-                    type="button"
-                    @click="openTransactionSheet"
-                >
-                    <Plus
-                        :size="19"
-                        :stroke-width="2.4"
-                        aria-hidden="true"
-                    />
-                    Add expense
-                </BaseButton>
-            </div>
         </template>
 
         <p
@@ -505,13 +506,6 @@
         padding-bottom: 64px;
     }
 
-    .transactions-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-    }
-
     .text-action {
         display: inline-flex;
         flex-shrink: 0;
@@ -520,7 +514,7 @@
         min-height: 44px;
         padding: 0 8px;
         border: 0;
-        border-radius: var(--app-radius-sm);
+        border-radius: var(--app-radius-md);
         background: transparent;
         color: var(--color-primary);
         font-size: var(--app-text-sm);
@@ -562,8 +556,7 @@
         overflow-wrap: anywhere;
     }
 
-    .account-meta,
-    .transactions-account {
+    .account-meta {
         margin: 5px 0 0;
         color: var(--app-text-muted);
         font-size: var(--app-text-sm);
@@ -697,26 +690,78 @@
     }
 
     .transactions-section {
-        margin-top: 36px;
+        margin-top: var(--app-space-5);
     }
 
-    .transactions-header h2 {
-        margin: 0;
-        font-size: var(--app-text-lg);
-        font-weight: 650;
-        letter-spacing: var(--app-tracking-snug);
+    .quick-actions {
+        display: flex;
+        gap: var(--app-space-3);
+        justify-content: end;
+
+        margin-top: var(--app-space-3);
+        padding: 0 8px 4px;
+
+        overflow-x: auto;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
     }
 
-    .transactions-header > div {
-        min-width: 0;
+    .quick-action {
+        flex: 0 0 76px;
+        width: 76px;
+        padding: 0;
+        color: var(--app-text);
+    }
+
+    .quick-action :deep(.base-button__content) {
+        flex-direction: column;
+        gap: 8px;
+        width: 100%;
+    }
+
+    .quick-action__icon {
+        display: grid;
+        place-items: center;
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: var(--app-sunken);
+        color: var(--color-primary);
+        transition: background-color 120ms var(--app-ease), transform 120ms var(--app-ease);
+    }
+
+    .quick-action__label {
+        font-size: var(--app-text-xs);
+        font-weight: 600;
+        line-height: 1.2;
+        white-space: nowrap;
+    }
+
+    .quick-action:hover:not(:disabled) {
+        background: transparent;
+    }
+
+    .quick-action:hover:not(:disabled) .quick-action__icon {
+        background: var(--app-nav-active);
+    }
+
+    .quick-action:active:not(:disabled) .quick-action__icon {
+        transform: scale(0.96);
     }
 
     .transactions-card {
-        margin-top: 16px;
-        padding: 6px;
+        padding: 5px;
         border-radius: var(--app-radius-xl);
         background: var(--app-card);
         box-shadow: var(--app-shadow-float);
+    }
+
+    .transactions-all-action {
+        width: 100%;
+        min-height: 48px;
     }
 
     .transaction-list {
@@ -800,30 +845,9 @@
         margin: 8px 0 0;
     }
 
-    .quick-entry-positioner {
-        position: fixed;
-        z-index: 19;
-        bottom: calc(max(var(--app-nav-inset), env(safe-area-inset-bottom)) + 78px);
-        left: 50%;
-        display: flex;
-        justify-content: flex-end;
-        width: min(
-            calc(100% - (2 * var(--app-nav-inset))),
-            calc(var(--app-shell-width) - (2 * var(--app-nav-inset)))
-        );
-        pointer-events: none;
-        transform: translateX(-50%);
-    }
-
-    .quick-entry-button {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        width: auto;
-        min-height: 50px;
-        padding: 12px 18px;
-        border-radius: 999px;
-        box-shadow: var(--app-shadow-raised);
-        pointer-events: auto;
+    @media (prefers-reduced-motion: reduce) {
+        .quick-action__icon {
+            transition: none;
+        }
     }
 </style>

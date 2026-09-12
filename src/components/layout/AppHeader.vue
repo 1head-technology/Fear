@@ -32,21 +32,31 @@
         position: sticky;
         top: 0;
         z-index: 10;
+        isolation: isolate;
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 16px;
         min-height: calc(var(--app-header-height) + env(safe-area-inset-top));
-        padding: calc(16px + env(safe-area-inset-top)) max(var(--app-gutter), env(safe-area-inset-right)) 16px max(var(--app-gutter), env(safe-area-inset-left));
-        background: var(--app-surface);
-        box-shadow: 0 1px 0 var(--app-glass-border);
+        padding: calc(10px + env(safe-area-inset-top)) max(var(--app-gutter), env(safe-area-inset-right)) 10px max(var(--app-gutter), env(safe-area-inset-left));
+        background: transparent;
     }
 
-    @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-        .app-header {
-            background: color-mix(in oklch, var(--app-surface) 84%, transparent);
-            backdrop-filter: blur(var(--app-glass-blur)) saturate(1.1);
-            -webkit-backdrop-filter: blur(var(--app-glass-blur)) saturate(1.1);
+    .app-header::before {
+        position: absolute;
+        z-index: -1;
+        inset: 0;
+        background: transparent;
+        content: "";
+        pointer-events: none;
+    }
+
+    @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+        .app-header::before {
+            -webkit-backdrop-filter: blur(3px);
+            backdrop-filter: blur(3px);
+            -webkit-mask-image: linear-gradient(to bottom, black 0%, rgb(0 0 0 / 0.72) 45%, transparent 100%);
+            mask-image: linear-gradient(to bottom, black 0%, rgb(0 0 0 / 0.72) 45%, transparent 100%);
         }
     }
 
@@ -55,7 +65,7 @@
         margin: 0;
         overflow: hidden;
         color: var(--app-text);
-        font-size: 1.25rem;
+        font-size: 1.125rem;
         font-weight: 650;
         line-height: 1.3;
         letter-spacing: -0.025em;
@@ -71,8 +81,8 @@
     .profile-link {
         display: grid;
         flex: 0 0 auto;
-        width: 44px;
-        height: 44px;
+        width: 40px;
+        height: 40px;
         place-items: center;
         border: 2px solid var(--app-surface);
         border-radius: 50%;

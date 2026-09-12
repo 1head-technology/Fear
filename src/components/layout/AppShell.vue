@@ -31,7 +31,7 @@
 
     .app-content {
         min-height: calc(100dvh - var(--app-header-height) - env(safe-area-inset-top));
-        padding: 26px max(var(--app-gutter), env(safe-area-inset-right)) calc(var(--app-nav-clearance) + env(safe-area-inset-bottom)) max(var(--app-gutter), env(safe-area-inset-left));
+        padding: 0 max(var(--app-gutter), env(safe-area-inset-right)) calc(var(--app-nav-clearance) + env(safe-area-inset-bottom)) max(var(--app-gutter), env(safe-area-inset-left));
     }
 
     @include above-shell {

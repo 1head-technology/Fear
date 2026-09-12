@@ -101,8 +101,8 @@
                 </div>
 
                 <BaseButton
-                    class="passkey-button"
                     type="button"
+                    variant="outline"
                     :disabled="auth.isSubmitting || !passkeySupported"
                     :aria-describedby="passkeySupported ? undefined : 'passkey-support-message'"
                     @click="submitPasskey"
@@ -311,22 +311,6 @@
         height: 1px;
         background: var(--color-border-subtle);
         content: "";
-    }
-
-    .passkey-button {
-        display: flex;
-        gap: 10px;
-        align-items: center;
-        justify-content: center;
-        border: 1px solid var(--color-border-subtle);
-        background: color-mix(in oklch, var(--color-surface) 78%, transparent);
-        color: var(--color-foreground);
-        box-shadow: none;
-        backdrop-filter: blur(14px) saturate(110%);
-    }
-
-    .passkey-button:hover:not(:disabled) {
-        background: var(--color-surface-raised);
     }
 
     .passkey-support {

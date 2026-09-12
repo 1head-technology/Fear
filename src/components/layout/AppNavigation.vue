@@ -63,7 +63,7 @@
     }
 
     .app-navigation {
-        padding: 5px;
+        padding: 3px;
 
         width: min(100%, 456px);
 
@@ -75,7 +75,7 @@
         grid-template-columns: repeat(4, minmax(0, 1fr));
 
         border: 1px solid var(--app-glass-border);
-        border-radius: 20px;
+        border-radius: 4444px;
 
         background: var(--app-glass-tint);
         box-shadow: var(--app-glass-shadow), var(--app-glass-rim);
@@ -105,7 +105,7 @@
         min-width: 0;
         min-height: 58px;
 
-        border-radius: 15px;
+        border-radius: 4444px;
 
         color: var(--app-text-muted);
         font-size: 0.75rem;

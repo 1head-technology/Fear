@@ -25,9 +25,9 @@
             Sign in securely with your fingerprint, face, or device PIN.
         </p>
 
-        <button
-            class="add-passkey"
+        <BaseButton
             type="button"
+            variant="secondary"
             :disabled="isLoading || !passkeySupported"
             :aria-describedby="passkeySupported ? undefined : 'passkey-support-message'"
             @click="openAddSheet"
@@ -38,7 +38,7 @@
                 aria-hidden="true"
             />
             Add a passkey
-        </button>
+        </BaseButton>
 
         <p
             v-if="!passkeySupported"
@@ -78,13 +78,14 @@
             <p role="alert">
                 {{ loadError }}
             </p>
-            <button
+            <BaseButton
                 class="retry-button"
                 type="button"
+                variant="secondary"
                 @click="loadPasskeys"
             >
                 Try again
-            </button>
+            </BaseButton>
         </div>
 
         <p
@@ -190,22 +191,22 @@
                 {{ removeError }}
             </p>
             <div class="remove-actions">
-                <button
-                    class="cancel-button"
+                <BaseButton
                     type="button"
+                    variant="secondary"
                     :disabled="isRemoving"
                     @click="closeRemoveSheet"
                 >
                     Keep passkey
-                </button>
-                <button
-                    class="confirm-remove"
+                </BaseButton>
+                <BaseButton
                     type="button"
+                    variant="danger"
                     :disabled="isRemoving"
                     @click="removePasskey"
                 >
                     {{ isRemoving ? "Removing…" : "Remove passkey" }}
-                </button>
+                </BaseButton>
             </div>
         </BaseSheet>
     </section>
@@ -476,33 +477,6 @@
         font-size: var(--app-text-base);
     }
 
-    .add-passkey {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: var(--app-space-2);
-        width: 100%;
-        min-height: 54px;
-        padding: var(--app-space-3) var(--app-space-4);
-        border: 0;
-        border-radius: var(--app-radius-lg);
-        background: var(--app-sunken);
-        color: var(--color-primary);
-        font-size: var(--app-text-base);
-        font-weight: 650;
-        transition: background 120ms var(--app-ease), color 120ms var(--app-ease);
-    }
-
-    .add-passkey:hover:not(:disabled) {
-        background: var(--app-skeleton);
-        color: var(--color-primary-hover);
-    }
-
-    .add-passkey:disabled {
-        cursor: not-allowed;
-        opacity: 0.7;
-    }
-
     .support-message {
         margin: var(--app-space-3) 0 0;
     }
@@ -589,12 +563,9 @@
     }
 
     .retry-button {
+        width: auto;
         min-height: 44px;
         padding: 0 var(--app-space-4);
-        border: 0;
-        border-radius: var(--app-radius-md);
-        background: var(--app-sunken);
-        color: var(--app-text);
         font-size: var(--app-text-sm);
         font-weight: 650;
     }
@@ -654,45 +625,9 @@
         margin-top: var(--app-space-7);
     }
 
-    .cancel-button,
-    .confirm-remove {
-        min-height: 54px;
-        padding: var(--app-space-3);
-        border: 0;
-        border-radius: var(--app-radius-lg);
-        font-size: var(--app-text-sm);
-        font-weight: 650;
-    }
-
-    .cancel-button {
-        background: var(--app-sunken);
-        color: var(--app-text);
-    }
-
-    .confirm-remove {
-        background: var(--color-danger-background);
-        color: var(--color-danger-foreground);
-    }
-
-    .cancel-button:disabled,
-    .confirm-remove:disabled {
-        cursor: wait;
-        opacity: 0.7;
-    }
-
-    .add-passkey:focus-visible,
-    .remove-button:focus-visible,
-    .retry-button:focus-visible,
-    .cancel-button:focus-visible,
-    .confirm-remove:focus-visible {
+    .remove-button:focus-visible {
         outline: 2px solid var(--color-primary);
         outline-offset: 3px;
-    }
-
-    .add-passkey:active:not(:disabled),
-    .retry-button:active,
-    .cancel-button:active:not(:disabled) {
-        background: var(--app-skeleton);
     }
 
     .remove-button:active {
@@ -707,7 +642,6 @@
     }
 
     @include reduced-motion {
-        .add-passkey,
         .remove-button {
             transition: none;
         }

@@ -459,7 +459,7 @@
 :root {
     --app-shell-width: 520px;
     --app-gutter: 11px;
-    --app-header-height: 76px;
+    --app-header-height: 67px;
     --app-nav-inset: 12px;
     --app-nav-clearance: 124px;
     --app-surround: oklch(0.94 0.005 150);
@@ -482,7 +482,7 @@
     --app-glass-blur: 16px;
     --app-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
-    --app-card: oklch(0.99 0.002 150);
+    --app-card: oklch(0.99 0.002 150 / 0.55);
     --app-sunken: oklch(0.94 0.006 150);
     --app-overlay: oklch(0.14 0.007 150 / 0.4);
     --app-skeleton: oklch(0.925 0.007 150);
@@ -491,21 +491,21 @@
     --app-shadow-lg: 0 18px 48px oklch(0.14 0.007 150 / 0.11);
 
     /* Mode-independent scales. */
-    --app-space-1: 4px;
+    --app-space-1: 5px;
     --app-space-2: 8px;
-    --app-space-3: 12px;
-    --app-space-4: 16px;
-    --app-space-5: 20px;
-    --app-space-6: 24px;
-    --app-space-7: 32px;
-    --app-space-8: 40px;
-    --app-space-9: 48px;
-    --app-space-10: 64px;
-    --app-radius-sm: 8px;
-    --app-radius-md: 12px;
-    --app-radius-lg: 14px;
-    --app-radius-xl: 16px;
-    --app-radius-2xl: 22px;
+    --app-space-3: 13px;
+    --app-space-4: 17px;
+    --app-space-5: 21px;
+    --app-space-6: 25px;
+    --app-space-7: 33px;
+    --app-space-8: 41px;
+    --app-space-9: 49px;
+    --app-space-10: 65px;
+    --app-radius-sm: 9px;
+    --app-radius-md: 13px;
+    --app-radius-lg: 15px;
+    --app-radius-xl: 17px;
+    --app-radius-2xl: 23px;
     --app-text-xs: 0.75rem;
     --app-text-sm: 0.8125rem;
     --app-text-base: 0.9375rem;
@@ -543,7 +543,7 @@
         --app-glass-sheen: none;
         --app-glass-shadow: none;
 
-        --app-card: oklch(0.195 0.006 150);
+        --app-card: oklch(0.195 0.006 150 / 0.55);
         --app-sunken: oklch(0.235 0.006 150);
         --app-overlay: oklch(0.06 0.004 150 / 0.66);
         --app-skeleton: oklch(0.27 0.007 150);
@@ -571,7 +571,7 @@
     --app-glass-sheen: none;
     --app-glass-shadow: none;
 
-    --app-card: oklch(0.195 0.006 150);
+    --app-card: oklch(0.195 0.006 150 / 0.55);
     --app-sunken: oklch(0.235 0.006 150);
     --app-overlay: oklch(0.06 0.004 150 / 0.66);
     --app-skeleton: oklch(0.27 0.007 150);
