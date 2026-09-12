@@ -141,6 +141,17 @@
                             aria-hidden="true"
                         />
                     </button>
+                    <div
+                        class="mobile-carousel-indicator"
+                        aria-hidden="true"
+                    >
+                        <span
+                            v-for="(_, index) in accounts"
+                            :key="index"
+                            class="mobile-carousel-segment"
+                            :class="{ 'is-active': index === selectedIndex }"
+                        />
+                    </div>
                 </div>
             </section>
 
@@ -627,6 +638,62 @@
 
     .account-position span {
         color: var(--app-text-muted);
+    }
+
+    .mobile-carousel-indicator {
+        display: none;
+    }
+
+    @media (max-width: 600px) {
+        .carousel-controls {
+            min-height: 44px;
+            gap: 0;
+        }
+
+        .arrow-control {
+            display: none;
+        }
+
+        .account-position {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .mobile-carousel-indicator {
+            display: flex;
+            align-items: center;
+            width: 69px;
+            height: 12px;
+            gap: 3px;
+        }
+
+        .mobile-carousel-segment {
+            flex: 1;
+            height: 2px;
+            border-radius: 2px;
+            background: var(--app-text-muted);
+            opacity: 0.28;
+            transition: flex 180ms var(--app-ease), opacity 180ms ease, background-color 180ms ease;
+        }
+
+        .mobile-carousel-segment.is-active {
+            flex: 2.4;
+            background: var(--color-primary);
+            opacity: 0.9;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .mobile-carousel-segment {
+            transition: none;
+        }
     }
 
     .transactions-section {
