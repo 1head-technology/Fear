@@ -728,6 +728,7 @@
         width: 48px;
         height: 48px;
         border-radius: 50%;
+        box-shadow: var(--app-shadow-float);
         background: var(--app-sunken);
         color: var(--color-primary);
         transition: background-color 120ms var(--app-ease), transform 120ms var(--app-ease);
@@ -755,7 +756,7 @@
     .transactions-card {
         padding: 5px;
         border-radius: var(--app-radius-xl);
-        background: var(--app-card);
+        background: color-mix(in srgb, var(--app-card), transparent);
         box-shadow: var(--app-shadow-float);
     }
 

@@ -482,7 +482,7 @@
     --app-glass-blur: 16px;
     --app-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
-    --app-card: oklch(0.99 0.002 150 / 0.55);
+    --app-card: oklch(0.99 0.002 150);
     --app-sunken: oklch(0.94 0.006 150);
     --app-overlay: oklch(0.14 0.007 150 / 0.4);
     --app-skeleton: oklch(0.925 0.007 150);
@@ -543,7 +543,7 @@
         --app-glass-sheen: none;
         --app-glass-shadow: none;
 
-        --app-card: oklch(0.195 0.006 150 / 0.55);
+        --app-card: oklch(0.195 0.006 150);
         --app-sunken: oklch(0.235 0.006 150);
         --app-overlay: oklch(0.06 0.004 150 / 0.66);
         --app-skeleton: oklch(0.27 0.007 150);
@@ -571,7 +571,7 @@
     --app-glass-sheen: none;
     --app-glass-shadow: none;
 
-    --app-card: oklch(0.195 0.006 150 / 0.55);
+    --app-card: oklch(0.195 0.006 150);
     --app-sunken: oklch(0.235 0.006 150);
     --app-overlay: oklch(0.06 0.004 150 / 0.66);
     --app-skeleton: oklch(0.27 0.007 150);
