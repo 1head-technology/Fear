@@ -2,7 +2,7 @@
     <div class="navigation-positioner">
         <nav
             class="app-navigation"
-            :class="{ 'has-active-item': activeIndex >= 0 }"
+            :class="{ 'has-active-item': activeIndex >= 0, 'is-compact': isCompact }"
             :style="{ '--navigation-active-index': Math.max(activeIndex, 0) }"
             aria-label="Primary navigation"
         >
@@ -24,14 +24,14 @@
                     :stroke-width="1.9"
                     aria-hidden="true"
                 />
-                <span>{{ item.label }}</span>
+                <span class="navigation-label">{{ item.label }}</span>
             </RouterLink>
         </nav>
     </div>
 </template>
 
 <script setup lang="ts">
-    import { computed, onBeforeUnmount, onMounted, useTemplateRef, watch, type Component } from "vue";
+    import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch, type Component } from "vue";
     import { House, Target, Wallet, WalletCards} from "@lucide/vue";
     import { RouterLink, useRoute } from "vue-router";
 
@@ -52,8 +52,13 @@
         return navigationItems.findIndex((item) => item.name === route.name);
     });
     const indicator = useTemplateRef<HTMLElement>("indicator");
+    const isCompact = ref(false);
     let travelAnimation: Animation | undefined;
     let reducedMotion: MediaQueryList | undefined;
+
+    function updateScrollState() {
+        isCompact.value = window.scrollY > 0;
+    }
 
     function cancelTravel() {
         travelAnimation?.cancel();
@@ -63,11 +68,14 @@
     onMounted(() => {
         reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
         reducedMotion.addEventListener("change", cancelTravel);
+        updateScrollState();
+        window.addEventListener("scroll", updateScrollState, { passive: true });
     });
 
     onBeforeUnmount(() => {
         cancelTravel();
         reducedMotion?.removeEventListener("change", cancelTravel);
+        window.removeEventListener("scroll", updateScrollState);
     });
 
     watch(activeIndex, (destination, origin) => {
@@ -131,6 +139,7 @@
 
     .app-navigation {
         --navigation-padding: 3px;
+        --navigation-motion: 420ms cubic-bezier(0.22, 1, 0.36, 1);
 
         padding: var(--navigation-padding);
 
@@ -151,6 +160,7 @@
         backdrop-filter: blur(20px) saturate(1.15);
         -webkit-backdrop-filter: blur(20px) saturate(1.15);
         pointer-events: auto;
+        transition: width var(--navigation-motion);
     }
 
     .app-navigation::before {
@@ -185,7 +195,40 @@
         line-height: 1;
         letter-spacing: -0.01em;
         text-decoration: none;
-        transition: color 120ms var(--app-ease);
+        transition:
+            color 120ms var(--app-ease),
+            min-height var(--navigation-motion),
+            gap var(--navigation-motion);
+    }
+
+    .navigation-link svg {
+        flex-shrink: 0;
+    }
+
+    .navigation-label {
+        max-height: 1em;
+        opacity: 1;
+        transform: translateY(0);
+        transition:
+            max-height var(--navigation-motion),
+            opacity 240ms var(--app-ease) 60ms,
+            transform var(--navigation-motion);
+    }
+
+    .app-navigation.is-compact {
+        width: min(calc(100% - 48px), 344px);
+    }
+
+    .app-navigation.is-compact .navigation-link {
+        min-height: 48px;
+        gap: 0;
+    }
+
+    .app-navigation.is-compact .navigation-label {
+        max-height: 0;
+        opacity: 0;
+        transform: translateY(4px);
+        transition-delay: 0s;
     }
 
     .navigation-indicator {
@@ -229,8 +272,18 @@
     }
 
     @include reduced-motion {
+        .app-navigation,
         .navigation-link {
             transition: none;
+        }
+
+        .navigation-label {
+            transform: none;
+            transition: opacity 100ms linear;
+        }
+
+        .app-navigation.is-compact .navigation-label {
+            transform: none;
         }
     }
 </style>
