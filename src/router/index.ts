@@ -1,9 +1,20 @@
-import { createRouter, createWebHistory } from "vue-router";
+import { createRouter, createWebHistory, type RouteLocationRaw } from "vue-router";
 import { useAuthStore } from "../stores/auth";
+
+declare module "vue-router" {
+    interface RouteMeta {
+        title?: string;
+        requiresAuth?: boolean;
+        guestOnly?: boolean;
+        /** Where the sub-page back button goes when there is no in-app history. */
+        backTo?: RouteLocationRaw;
+    }
+}
 
 export const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
     routes: [
+        // Primary views: the ones reachable from the bottom navigation.
         {
             path: "/",
             component: () => import("../components/layout/AppShell.vue"),
@@ -26,22 +37,30 @@ export const router = createRouter({
                     meta: { title: "Activity" },
                 },
                 {
+                    path: "accounts",
+                    name: "accounts",
+                    component: () => import("../views/AccountsView.vue"),
+                    meta: { title: "Accounts" },
+                },
+            ],
+        },
+        // Secondary views: pushed on top of a primary view, with a back bar instead of the navigation.
+        {
+            path: "/",
+            component: () => import("../components/layout/SubPageShell.vue"),
+            meta: { requiresAuth: true },
+            children: [
+                {
                     path: "transactions/:transactionId",
                     name: "transaction-detail",
-                    component: () => import("../views/TransactionsView.vue"),
-                    meta: { title: "Transaction" },
+                    component: () => import("../views/TransactionDetailView.vue"),
+                    meta: { title: "Transaction", backTo: { name: "transactions" } },
                 },
                 {
                     path: "account",
                     name: "account",
                     component: () => import("../views/ProfileView.vue"),
-                    meta: { title: "Profile" },
-                },
-                {
-                    path: "accounts",
-                    name: "accounts",
-                    component: () => import("../views/AccountsView.vue"),
-                    meta: { title: "Accounts" },
+                    meta: { title: "Profile", backTo: { name: "home" } },
                 },
             ],
         },

@@ -50,9 +50,8 @@
         { name: "transactions", label: "Activity", icon: List },
         { name: "accounts", label: "Accounts", icon: Wallet },
     ];
-    const activeRouteName = computed(() => route.name === "transaction-detail" ? "transactions" : route.name);
     const activeIndex = computed(() => {
-        return navigationItems.findIndex((item) => item.name === activeRouteName.value);
+        return navigationItems.findIndex((item) => item.name === route.name);
     });
     const indicator = useTemplateRef<HTMLElement>("indicator");
     const isCompact = ref(false);

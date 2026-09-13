@@ -38,3 +38,9 @@ export function searchTransactionCategories(
         .filter((category) => category.name.toLocaleLowerCase().includes(normalizedQuery))
         .sort((first, second) => categoryCollator.compare(first.name, second.name));
 }
+
+const longDateFormatter = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "long", year: "numeric" });
+
+export function formatLongDate(date: string): string {
+    return longDateFormatter.format(new Date(`${date}T12:00:00`));
+}
