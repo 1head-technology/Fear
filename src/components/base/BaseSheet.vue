@@ -15,7 +15,6 @@
                     aria-modal="true"
                     :aria-labelledby="titleId"
                     tabindex="-1"
-                    @keydown="trapFocus"
                 >
                     <span
                         class="sheet-handle"
@@ -71,50 +70,7 @@
     const panel = useTemplateRef<HTMLElement>("panel");
     const { zIndex, acquire, release } = useOverlayLayer();
 
-    const FOCUSABLE_SELECTOR = [
-        "a[href]",
-        "button:not([disabled])",
-        "input:not([disabled])",
-        "select:not([disabled])",
-        "textarea:not([disabled])",
-        "[tabindex]:not([tabindex='-1'])",
-    ].join(",");
-
     let previouslyFocused: HTMLElement | null = null;
-
-    function focusableElements(): HTMLElement[] {
-        if (!panel.value) {
-            return [];
-        }
-
-        return Array.from(panel.value.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR))
-            .filter((element) => element.getClientRects().length > 0);
-    }
-
-    function trapFocus(event: KeyboardEvent): void {
-        if (event.key !== "Tab" || !panel.value) {
-            return;
-        }
-
-        const elements = focusableElements();
-        const first = elements[0];
-        const last = elements[elements.length - 1];
-
-        if (!first || !last) {
-            event.preventDefault();
-            panel.value.focus();
-            return;
-        }
-
-        if (event.shiftKey && document.activeElement === first) {
-            event.preventDefault();
-            last.focus();
-        }
-        else if (!event.shiftKey && document.activeElement === last) {
-            event.preventDefault();
-            first.focus();
-        }
-    }
 
     async function activate(): Promise<void> {
         // Captured before acquiring: inerting the branch that holds focus blurs it.
@@ -250,7 +206,7 @@
 
     .sheet-enter-active .sheet-panel,
     .sheet-leave-active .sheet-panel {
-        transition: transform 180ms var(--app-ease);
+        // transition: transform 5800ms var(--app-ease);
     }
 
     .sheet-enter-from,
@@ -260,7 +216,7 @@
 
     .sheet-enter-from .sheet-panel,
     .sheet-leave-to .sheet-panel {
-        transform: translateY(20px);
+        // transform: translateY(20px);
     }
 
     @include reduced-motion {
