@@ -123,7 +123,6 @@
         overflow-y: auto;
         border-radius: var(--app-radius-xl);
         background: var(--app-sunken);
-        scrollbar-color: var(--app-skeleton) transparent;
     }
 
     .category-option {

@@ -262,7 +262,7 @@
 
     @include compact {
         .app-navigation {
-            --navigation-padding: 6px;
+            --navigation-padding: 5px;
         }
 
         .navigation-link {

@@ -527,13 +527,8 @@
         overflow-x: auto;
         overscroll-behavior-x: contain;
         scroll-snap-type: x mandatory;
-        scrollbar-width: none;
         border-radius: var(--app-radius-xl);
         margin-top: 24px;
-    }
-
-    .balance-carousel::-webkit-scrollbar {
-        display: none;
     }
 
     .balance-slide {
@@ -698,11 +693,6 @@
         padding: 0 8px 4px;
 
         overflow-x: auto;
-        scrollbar-width: none;
-
-        &::-webkit-scrollbar {
-            display: none;
-        }
     }
 
     .quick-action {
