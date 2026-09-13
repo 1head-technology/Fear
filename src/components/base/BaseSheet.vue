@@ -130,22 +130,20 @@
         }
 
         acquire(scrim.value, () => emit("close"));
-
         const initialFocus = props.initialFocus
             ? panel.value?.querySelector<HTMLElement>(props.initialFocus)
             : null;
-
-        initialFocus?.focus({ preventScroll: true });
+        initialFocus?.focus();
 
         if (!initialFocus) {
-            panel.value?.focus({ preventScroll: true });
+            panel.value?.focus();
         }
     }
 
     function deactivate(): void {
         // Released first: focus cannot enter a branch that is still inert.
         release();
-        previouslyFocused?.focus({ preventScroll: true });
+        previouslyFocused?.focus();
         previouslyFocused = null;
     }
 

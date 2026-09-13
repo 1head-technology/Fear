@@ -3,13 +3,6 @@ import { useAuthStore } from "../stores/auth";
 
 export const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
-    scrollBehavior(to, from, savedPosition) {
-        if (to.fullPath === from.fullPath) {
-            return false;
-        }
-
-        return savedPosition ?? { left: 0, top: 0 };
-    },
     routes: [
         {
             path: "/",
