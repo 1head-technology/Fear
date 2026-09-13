@@ -42,6 +42,8 @@ export interface RecordTransferRequest {
     description?: string;
 }
 
+export type TransactionEntryRequest = RecordTransactionRequest | RecordTransferRequest;
+
 export interface UpdateTransactionRequest {
     amount?: string;
     currency?: string;

@@ -224,30 +224,14 @@
                         <li
                             v-for="transaction in transactions"
                             :key="transaction.id"
-                            class="transaction-row"
                         >
-                            <span
-                                class="transaction-icon"
-                                aria-hidden="true"
-                            >
-                                <component
-                                    :is="transaction.type.startsWith('TRANSFER') ? ArrowLeftRight : isIncoming(transaction) ? ArrowDownLeft : ArrowUpRight"
-                                    :size="20"
-                                    :stroke-width="1.8"
-                                />
-                            </span>
-                            <div class="transaction-identity">
-                                <p class="transaction-description">
-                                    {{ transaction.description?.trim() || typeLabels[transaction.type] }}
-                                </p>
-                                <p class="transaction-meta">
-                                    <time :datetime="transaction.date">{{ formatDate(transaction.date) }}</time> · {{ typeLabels[transaction.type] }}
-                                </p>
-                            </div>
-                            <span
-                                class="transaction-amount"
-                                :class="{ 'is-incoming': isIncoming(transaction) }"
-                            >{{ signedAmount(transaction) }}</span>
+                            <TransactionRow
+                                :transaction="transaction"
+                                :transactions="transactions"
+                                :accounts="accounts"
+                                :categories="categories"
+                                :return-query="{ accountId: selectedAccount.id }"
+                            />
                         </li>
                         <li>
                             <RouterLink
@@ -290,17 +274,19 @@
 <script setup lang="ts">
     import { computed, onMounted, onScopeDispose, ref, watch } from "vue";
     import { RouterLink } from "vue-router";
-    import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, ChevronLeft, ChevronRight, Plus } from "@lucide/vue";
+    import { ChevronLeft, ChevronRight, Plus } from "@lucide/vue";
     import BaseButton from "../components/base/BaseButton.vue";
     import HomeAurora from "../components/layout/HomeAurora.vue";
     import NewTransactionSheet from "../components/transactions/NewTransactionSheet.vue";
+    import TransactionRow from "../components/transactions/TransactionRow.vue";
     import { categoriesApi, type Category } from "../api/categories";
     import { ApiError } from "../api/error";
     import {
         transactionsApi,
         type RecordTransactionRequest,
+        type RecordTransferRequest,
         type Transaction,
-        type TransactionType,
+        type TransactionEntryRequest,
     } from "../api/transactions";
     import { useAccounts } from "../composables/useAccounts";
     import { accountTypeLabel } from "../utils/accounts";
@@ -323,27 +309,6 @@
     let transactionController: AbortController | undefined;
     let categoryController: AbortController | undefined;
     let recordController: AbortController | undefined;
-
-    const typeLabels: Record<TransactionType, string> = {
-        INCOME: "Income",
-        EXPENSE: "Expense",
-        TRANSFER_IN: "Transfer in",
-        TRANSFER_OUT: "Transfer out",
-    };
-    const dateFormatter = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" });
-
-    function formatDate(date: string): string {
-        return dateFormatter.format(new Date(`${date}T12:00:00`));
-    }
-
-    function isIncoming(transaction: Transaction): boolean {
-        return transaction.type === "INCOME" || transaction.type === "TRANSFER_IN";
-    }
-
-    function signedAmount(transaction: Transaction): string {
-        const amount = isIncoming(transaction) ? transaction.amount : `-${transaction.amount}`;
-        return formatMoney(amount, transaction.currency, { signDisplay: "always" });
-    }
 
     function accountBalance(id: string, currency: string): string {
         const state = balances.value.get(id);
@@ -417,7 +382,7 @@
         }
     }
 
-    async function submitTransaction(payload: RecordTransactionRequest): Promise<void> {
+    async function submitTransaction(payload: TransactionEntryRequest): Promise<void> {
         if (transactionSubmitting.value) {
             return;
         }
@@ -427,13 +392,25 @@
         recordController = new AbortController();
 
         try {
-            await transactionsApi.record(payload, recordController.signal);
-            const accountIndex = accounts.value.findIndex((account) => account.id === payload.accountId);
+            const isTransfer = "sourceAccountId" in payload;
+            const sourceAccountId = isTransfer ? payload.sourceAccountId : payload.accountId;
+            const destinationAccountId = isTransfer ? payload.destinationAccountId : undefined;
+
+            if (isTransfer) {
+                await transactionsApi.transfer(payload as RecordTransferRequest, recordController.signal);
+            }
+            else {
+                await transactionsApi.record(payload as RecordTransactionRequest, recordController.signal);
+            }
+
+            const accountIndex = accounts.value.findIndex((account) => account.id === sourceAccountId);
             const account = accounts.value[accountIndex];
-            const accountWasSelected = selectedAccount.value?.id === payload.accountId;
+            const accountWasSelected = selectedAccount.value?.id === sourceAccountId;
 
             isTransactionSheetOpen.value = false;
-            transactionStatus.value = `${payload.type === "EXPENSE" ? "Expense" : "Income"} added to ${account?.name ?? "account"}.`;
+            transactionStatus.value = isTransfer
+                ? "Transfer added."
+                : `${payload.type === "EXPENSE" ? "Expense" : "Income"} added to ${account?.name ?? "account"}.`;
 
             if (accountIndex >= 0 && !accountWasSelected) {
                 selectAccount(accountIndex);
@@ -442,13 +419,17 @@
                 void loadTransactions();
             }
 
-            void retryBalance(payload.accountId);
+            void retryBalance(sourceAccountId);
+
+            if (destinationAccountId) {
+                void retryBalance(destinationAccountId);
+            }
         }
         catch (error) {
             if (!recordController.signal.aborted) {
                 transactionSubmitError.value = describeTransactionError(
                     error,
-                    `We couldn't add this ${payload.type.toLowerCase()}. Please try again.`,
+                    "We couldn't add this transaction. Please try again.",
                 );
             }
         }
@@ -493,6 +474,7 @@
     });
     onMounted(() => {
         void load();
+        void loadCategories();
     });
     onScopeDispose(() => {
         transactionController?.abort();
@@ -756,52 +738,6 @@
         margin: 0;
         padding: 0;
         list-style: none;
-    }
-
-    .transaction-row {
-        display: grid;
-        grid-template-columns: 40px minmax(0, 1fr) minmax(0, auto);
-        align-items: center;
-        gap: 12px;
-        min-height: 76px;
-        padding: 12px 10px;
-    }
-
-    .transaction-icon {
-        display: grid;
-        place-items: center;
-        width: 40px;
-        height: 40px;
-        border-radius: var(--app-radius-lg);
-        background: var(--app-sunken);
-    }
-
-    .transaction-description {
-        margin: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        font-size: var(--app-text-base);
-        font-weight: 600;
-    }
-
-    .transaction-meta {
-        margin: 4px 0 0;
-        color: var(--app-text-muted);
-        font-size: var(--app-text-xs);
-        line-height: 1.5;
-    }
-
-    .transaction-amount {
-        font-size: var(--app-text-base);
-        font-weight: 650;
-        font-variant-numeric: tabular-nums;
-        text-align: right;
-        overflow-wrap: anywhere;
-    }
-
-    .is-incoming {
-        color: var(--color-success-foreground);
     }
 
     .home-notice {

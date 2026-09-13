@@ -68,6 +68,7 @@ export type {
     RecurrenceFrequency,
     Transaction,
     TransactionDateRange,
+    TransactionEntryRequest,
     TransactionType,
     UpdateTransactionRequest,
 } from "./types";

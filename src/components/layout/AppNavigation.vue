@@ -3,7 +3,10 @@
         <nav
             class="app-navigation"
             :class="{ 'has-active-item': activeIndex >= 0, 'is-compact': isCompact }"
-            :style="{ '--navigation-active-index': Math.max(activeIndex, 0) }"
+            :style="{
+                '--navigation-active-index': Math.max(activeIndex, 0),
+                '--navigation-item-count': navigationItems.length,
+            }"
             aria-label="Primary navigation"
         >
             <span
@@ -32,24 +35,24 @@
 
 <script setup lang="ts">
     import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch, type Component } from "vue";
-    import { House, Target, Wallet, WalletCards} from "@lucide/vue";
+    import { House, List, Wallet } from "@lucide/vue";
     import { RouterLink, useRoute } from "vue-router";
 
     interface NavigationItem {
         label: string;
-        name: "home" | "budgets" | "goals" | "accounts";
+        name: "home" | "transactions" | "accounts";
         icon: Component;
     }
 
     const route = useRoute();
     const navigationItems: NavigationItem[] = [
         { name: "home", label: "Home", icon: House },
-        { name: "budgets", label: "Budgets", icon: WalletCards },
-        { name: "goals", label: "Goals", icon: Target },
+        { name: "transactions", label: "Activity", icon: List },
         { name: "accounts", label: "Accounts", icon: Wallet },
     ];
+    const activeRouteName = computed(() => route.name === "transaction-detail" ? "transactions" : route.name);
     const activeIndex = computed(() => {
-        return navigationItems.findIndex((item) => item.name === route.name);
+        return navigationItems.findIndex((item) => item.name === activeRouteName.value);
     });
     const indicator = useTemplateRef<HTMLElement>("indicator");
     const isCompact = ref(false);
@@ -150,7 +153,7 @@
         overflow: hidden;
 
         display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(var(--navigation-item-count), minmax(0, 1fr));
 
         border: 1px solid var(--app-glass-border);
         border-radius: 4444px;
@@ -235,7 +238,7 @@
         position: absolute;
         inset-block: var(--navigation-padding);
         left: var(--navigation-padding);
-        width: calc((100% - 2 * var(--navigation-padding)) / 4);
+        width: calc((100% - 2 * var(--navigation-padding)) / var(--navigation-item-count));
 
         border-radius: inherit;
         background: var(--app-nav-active);

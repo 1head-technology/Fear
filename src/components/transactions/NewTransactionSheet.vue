@@ -104,7 +104,10 @@
                             </div>
                         </div>
 
-                        <div class="selection-field">
+                        <div
+                            v-if="form.type !== 'TRANSFER'"
+                            class="selection-field"
+                        >
                             <button
                                 type="button"
                                 class="selection-trigger category-trigger"
@@ -132,7 +135,7 @@
                         </div>
 
                         <div
-                            v-if="categoriesError"
+                            v-if="form.type !== 'TRANSFER' && categoriesError"
                             class="category-status is-error"
                             role="alert"
                         >
@@ -146,7 +149,7 @@
                             </button>
                         </div>
                         <p
-                            v-else-if="!categoriesLoading && matchingCategories.length === 0"
+                            v-else-if="form.type !== 'TRANSFER' && !categoriesLoading && matchingCategories.length === 0"
                             class="category-status"
                             role="status"
                         >
@@ -159,10 +162,10 @@
                                 class="selection-trigger has-value"
                                 :aria-invalid="Boolean(errors.accountId)"
                                 :aria-describedby="errors.accountId ? 'transaction-account-error' : undefined"
-                                @click="openAccountPicker(clearError)"
+                                @click="openAccountPicker('source', clearError)"
                             >
                                 <span>
-                                    <small>Account</small>
+                                    <small>{{ form.type === "TRANSFER" ? "From" : "Account" }}</small>
                                     <strong>{{ selectedAccount?.name || "Choose an account" }}</strong>
                                 </span>
                                 <ChevronRight
@@ -181,19 +184,68 @@
                         </div>
 
                         <div
-                            class="date-preview"
-                            aria-label="Transaction date"
+                            v-if="form.type === 'TRANSFER'"
+                            class="selection-field"
                         >
-                            <span>
-                                <small>Date</small>
-                                <strong>{{ formattedDate }}</strong>
-                            </span>
-                            <CalendarDays
-                                :size="19"
-                                :stroke-width="2"
-                                aria-hidden="true"
-                            />
+                            <button
+                                type="button"
+                                class="selection-trigger has-value"
+                                :aria-invalid="Boolean(errors.destinationAccountId)"
+                                :aria-describedby="errors.destinationAccountId ? 'transaction-destination-error' : undefined"
+                                @click="openAccountPicker('destination', clearError)"
+                            >
+                                <span>
+                                    <small>To</small>
+                                    <strong>{{ destinationAccount?.name || "Choose an account" }}</strong>
+                                </span>
+                                <ChevronRight
+                                    :size="19"
+                                    :stroke-width="2"
+                                    aria-hidden="true"
+                                />
+                            </button>
+                            <p
+                                v-if="errors.destinationAccountId"
+                                id="transaction-destination-error"
+                                class="field-error"
+                            >
+                                {{ errors.destinationAccountId }}
+                            </p>
                         </div>
+
+                        <p
+                            v-if="form.type === 'TRANSFER' && selectedAccount && compatibleDestinationAccounts.length === 0"
+                            class="category-status"
+                            role="status"
+                        >
+                            Transfers require another account in {{ selectedAccount.currency }}.
+                        </p>
+
+                        <BaseField
+                            id="transaction-date"
+                            v-slot="{ describedBy }"
+                            label="Date"
+                            :error="errors.date"
+                        >
+                            <span class="date-control-wrap">
+                                <input
+                                    id="transaction-date"
+                                    v-model="form.date"
+                                    class="date-control"
+                                    type="date"
+                                    name="date"
+                                    required
+                                    :aria-describedby="describedBy"
+                                    :aria-invalid="Boolean(errors.date)"
+                                    @input="clearError('date')"
+                                >
+                                <CalendarDays
+                                    :size="19"
+                                    :stroke-width="2"
+                                    aria-hidden="true"
+                                />
+                            </span>
+                        </BaseField>
 
                         <BaseField
                             id="transaction-description"
@@ -233,7 +285,7 @@
 
         <TransactionCategoryPicker
             :open="categoryPickerOpen"
-            :type="form.type"
+            :type="form.type === 'TRANSFER' ? 'EXPENSE' : form.type"
             :categories="categories"
             :selected-category-id="form.categoryId"
             @close="categoryPickerOpen = false"
@@ -242,8 +294,8 @@
 
         <TransactionAccountPicker
             :open="accountPickerOpen"
-            :accounts="accounts"
-            :selected-account-id="form.accountId"
+            :accounts="pickerAccounts"
+            :selected-account-id="accountPickerTarget === 'destination' ? form.destinationAccountId : form.accountId"
             @close="accountPickerOpen = false"
             @select="selectAccount"
         />
@@ -255,13 +307,18 @@
     import {
         ArrowDownLeft,
         ArrowLeft,
+        ArrowLeftRight,
         ArrowUpRight,
         CalendarDays,
         ChevronRight,
     } from "@lucide/vue";
     import type { Account } from "../../api/accounts";
     import type { Category, CategoryType } from "../../api/categories";
-    import type { RecordTransactionRequest } from "../../api/transactions";
+    import type {
+        RecordTransactionRequest,
+        RecordTransferRequest,
+        TransactionEntryRequest,
+    } from "../../api/transactions";
     import { formatMoney } from "../../utils/money";
     import {
         isPositiveTransactionAmount,
@@ -277,6 +334,7 @@
     import TransactionCategoryPicker from "./TransactionCategoryPicker.vue";
 
     type FlowStep = 1 | 2;
+    type EntryType = CategoryType | "TRANSFER";
 
     const props = defineProps<{
         open: boolean;
@@ -292,39 +350,54 @@
     const emit = defineEmits<{
         close: [];
         retryCategories: [];
-        submit: [payload: RecordTransactionRequest];
+        submit: [payload: TransactionEntryRequest];
     }>();
 
     const transactionTypes = [
         { value: "EXPENSE" as const, label: "Expense", icon: ArrowUpRight },
         { value: "INCOME" as const, label: "Income", icon: ArrowDownLeft },
+        { value: "TRANSFER" as const, label: "Transfer", icon: ArrowLeftRight },
     ];
-    const dateFormatter = new Intl.DateTimeFormat(undefined, {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-    });
     const currentStep = ref<FlowStep>(1);
     const accountPickerOpen = ref(false);
+    const accountPickerTarget = ref<"source" | "destination">("source");
     const categoryPickerOpen = ref(false);
     const form = reactive({
-        type: "EXPENSE" as CategoryType,
+        type: "EXPENSE" as EntryType,
         amount: "",
         accountId: "",
+        destinationAccountId: "",
         categoryId: "",
         date: localDateValue(),
         description: "",
     });
 
     const selectedAccount = computed(() => props.accounts.find((account) => account.id === form.accountId));
-    const matchingCategories = computed(() => searchTransactionCategories(props.categories, form.type, ""));
+    const destinationAccount = computed(() => props.accounts
+        .find((account) => account.id === form.destinationAccountId));
+    const compatibleDestinationAccounts = computed(() => props.accounts.filter((account) => account.id !== form.accountId
+        && account.currency === selectedAccount.value?.currency));
+    const pickerAccounts = computed(() => accountPickerTarget.value === "destination"
+        ? compatibleDestinationAccounts.value
+        : props.accounts);
+    const matchingCategories = computed(() => form.type === "TRANSFER"
+        ? []
+        : searchTransactionCategories(props.categories, form.type, ""));
     const selectedCategory = computed(() => matchingCategories.value
         .find((category) => category.id === form.categoryId));
-    const categoryUnavailable = computed(() => props.categoriesLoading
+    const categoryUnavailable = computed(() => form.type !== "TRANSFER" && (
+        props.categoriesLoading
         || Boolean(props.categoriesError)
-        || matchingCategories.value.length === 0);
+        || matchingCategories.value.length === 0
+    ));
     const typeName = computed(() => form.type.toLowerCase());
-    const typeLabel = computed(() => form.type === "EXPENSE" ? "Expense" : "Income");
+    const typeLabel = computed(() => {
+        if (form.type === "TRANSFER") {
+            return "Transfer";
+        }
+
+        return form.type === "EXPENSE" ? "Expense" : "Income";
+    });
     const actionLabel = computed(() => {
         if (currentStep.value === 1) {
             return "Continue";
@@ -357,34 +430,24 @@
 
         return formatMoney(form.amount.trim(), selectedAccount.value.currency);
     });
-    const formattedDate = computed(() => {
-        if (!form.date) {
-            return "Choose a date";
-        }
-
-        if (form.date === localDateValue()) {
-            return "Today";
-        }
-
-        return dateFormatter.format(new Date(`${form.date}T12:00:00`));
-    });
-
     function resetForm(): void {
         currentStep.value = 1;
         accountPickerOpen.value = false;
+        accountPickerTarget.value = "source";
         categoryPickerOpen.value = false;
         form.type = "EXPENSE";
         form.amount = "";
         form.accountId = props.accounts.some((account) => account.id === props.defaultAccountId)
             ? props.defaultAccountId
             : props.accounts[0]?.id ?? "";
+        form.destinationAccountId = "";
         form.categoryId = "";
         form.date = localDateValue();
         form.description = "";
     }
 
     function selectType(
-        type: CategoryType,
+        type: EntryType,
         clearError: (field: string) => void,
     ): void {
         if (form.type === type) {
@@ -393,6 +456,7 @@
 
         form.type = type;
         form.categoryId = "";
+        form.destinationAccountId = "";
         clearError("categoryId");
     }
 
@@ -405,11 +469,14 @@
             };
         }
 
-        const categoryMatchesType = selectedCategory.value?.type === form.type;
+        const categoryMatchesType = form.type === "TRANSFER" || selectedCategory.value?.type === form.type;
 
         return {
             accountId: selectedAccount.value ? "" : "Choose an account.",
             categoryId: categoryMatchesType ? "" : `Choose an ${typeName.value} category.`,
+            destinationAccountId: form.type !== "TRANSFER" || destinationAccount.value
+                ? ""
+                : "Choose a different account with the same currency.",
             date: form.date ? "" : "Choose a date.",
         };
     }
@@ -430,6 +497,30 @@
         const account = selectedAccount.value;
 
         if (!account) {
+            return;
+        }
+
+        if (form.type === "TRANSFER") {
+            const destination = destinationAccount.value;
+
+            if (!destination) {
+                return;
+            }
+
+            const payload: RecordTransferRequest = {
+                sourceAccountId: account.id,
+                destinationAccountId: destination.id,
+                amount: form.amount.trim(),
+                currency: account.currency,
+                date: form.date,
+            };
+            const description = form.description.trim();
+
+            if (description) {
+                payload.description = description;
+            }
+
+            emit("submit", payload);
             return;
         }
 
@@ -468,13 +559,27 @@
         categoryPickerOpen.value = false;
     }
 
-    function openAccountPicker(clearError: (field: string) => void): void {
-        clearError("accountId");
+    function openAccountPicker(
+        target: "source" | "destination",
+        clearError: (field: string) => void,
+    ): void {
+        accountPickerTarget.value = target;
+        clearError(target === "source" ? "accountId" : "destinationAccountId");
         accountPickerOpen.value = true;
     }
 
     function selectAccount(accountId: string): void {
-        form.accountId = accountId;
+        if (accountPickerTarget.value === "destination") {
+            form.destinationAccountId = accountId;
+        }
+        else {
+            form.accountId = accountId;
+
+            if (!compatibleDestinationAccounts.value.some((account) => account.id === form.destinationAccountId)) {
+                form.destinationAccountId = "";
+            }
+        }
+
         accountPickerOpen.value = false;
     }
 
@@ -542,7 +647,7 @@
 
     .type-control {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 5px;
         padding: 5px;
         border-radius: var(--app-radius-lg);
@@ -631,8 +736,7 @@
         overflow-wrap: anywhere;
     }
 
-    .selection-trigger,
-    .date-preview {
+    .selection-trigger {
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -653,22 +757,19 @@
         color: var(--app-text);
     }
 
-    .selection-trigger > span,
-    .date-preview > span {
+    .selection-trigger > span {
         display: grid;
         min-width: 0;
         gap: 3px;
     }
 
-    .selection-trigger small,
-    .date-preview small {
+    .selection-trigger small {
         color: var(--app-text-muted);
         font-size: 12px;
         font-weight: 500;
     }
 
-    .selection-trigger strong,
-    .date-preview strong {
+    .selection-trigger strong {
         overflow: hidden;
         color: var(--app-text);
         font-size: var(--app-text-sm);
@@ -677,8 +778,7 @@
         white-space: nowrap;
     }
 
-    .selection-trigger svg,
-    .date-preview svg {
+    .selection-trigger svg {
         flex: 0 0 auto;
         color: var(--app-text-muted);
     }
@@ -729,8 +829,38 @@
         font-weight: 650;
     }
 
-    .date-preview {
-        cursor: default;
+    .date-control-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    .date-control {
+        width: 100%;
+        min-height: 58px;
+        padding: 0 48px 0 16px;
+        border: 0;
+        border-radius: var(--app-radius-lg);
+        background: var(--app-sunken);
+        color: var(--app-text);
+        font: inherit;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .date-control-wrap svg {
+        position: absolute;
+        right: 16px;
+        color: var(--app-text-muted);
+        pointer-events: none;
+    }
+
+    .date-control:focus-visible {
+        outline: 2px solid var(--color-primary);
+        outline-offset: 2px;
+    }
+
+    .date-control[aria-invalid="true"] {
+        outline-color: var(--color-danger-foreground);
     }
 
     .note-control {
