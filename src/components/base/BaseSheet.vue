@@ -61,7 +61,6 @@
         open: boolean;
         title: string;
         titleId: string;
-        initialFocus?: string;
     }>();
 
     const emit = defineEmits<{
@@ -130,14 +129,7 @@
         }
 
         acquire(scrim.value, () => emit("close"));
-        const initialFocus = props.initialFocus
-            ? panel.value?.querySelector<HTMLElement>(props.initialFocus)
-            : null;
-        initialFocus?.focus();
-
-        if (!initialFocus) {
-            panel.value?.focus();
-        }
+        panel.value?.focus();
     }
 
     function deactivate(): void {

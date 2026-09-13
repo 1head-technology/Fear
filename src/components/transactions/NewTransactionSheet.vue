@@ -3,7 +3,6 @@
         :open="open"
         title="Add transaction"
         title-id="new-transaction-title"
-        initial-focus="#transaction-amount"
         @close="emit('close')"
     >
         <BaseForm

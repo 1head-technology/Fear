@@ -136,7 +136,6 @@
             :open="isAddSheetOpen"
             title="Add a passkey"
             title-id="add-passkey-title"
-            initial-focus="#passkey-name"
             @close="closeAddSheet"
         >
             <p class="sheet-intro">

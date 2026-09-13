@@ -3,7 +3,6 @@
         :open="open"
         title="Choose account"
         title-id="transaction-account-picker-title"
-        initial-focus=".account-option[aria-pressed='true']"
         @close="emit('close')"
     >
         <div

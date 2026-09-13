@@ -3,7 +3,6 @@
         :open="open"
         :title="pickerTitle"
         title-id="transaction-category-picker-title"
-        initial-focus="#transaction-category-search"
         @close="emit('close')"
     >
         <div class="category-picker">
