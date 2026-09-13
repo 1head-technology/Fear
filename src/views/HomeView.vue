@@ -502,10 +502,6 @@
 </script>
 
 <style scoped lang="scss">
-    .home-page {
-        padding-bottom: 64px;
-    }
-
     .text-action {
         display: inline-flex;
         flex-shrink: 0;

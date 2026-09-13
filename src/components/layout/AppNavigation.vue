@@ -123,18 +123,18 @@
 
     .navigation-positioner {
         position: fixed;
-        bottom: max(var(--app-nav-inset), env(safe-area-inset-bottom));
-        left: 50%;
-
+        inset: auto 0 0 0;
         z-index: 20;
+
+        padding: 7px 7px max(var(--app-nav-inset), env(safe-area-inset-bottom)) 7px;
+
         display: flex;
+        align-items: center;
         justify-content: center;
-        width: min(
-            calc(100% - (2 * var(--app-nav-inset))),
-            calc(var(--app-shell-width) - (2 * var(--app-nav-inset)))
-        );
+
+        background: linear-gradient(to top, var(--app-card), transparent);
+        backdrop-filter: blur(1px);
         pointer-events: none;
-        transform: translateX(-50%);
     }
 
     .app-navigation {
