@@ -199,7 +199,7 @@
 </template>
 
 <script setup lang="ts">
-    import { computed, onMounted, onScopeDispose, ref } from "vue";
+    import { computed, nextTick, onMounted, onScopeDispose, ref } from "vue";
     import { RouterLink, useRoute, useRouter } from "vue-router";
     import { Plus, SlidersHorizontal } from "@lucide/vue";
     import {
@@ -281,9 +281,22 @@
         });
     }
 
+    async function closeFilterSheet(): Promise<void> {
+        if (!isFilterSheetOpen.value) {
+            return;
+        }
+
+        const historyRestored = new Promise<void>((resolve) => {
+            window.addEventListener("popstate", () => resolve(), { once: true });
+        });
+        isFilterSheetOpen.value = false;
+        await nextTick();
+        await historyRestored;
+    }
+
     async function applyFilters(nextFilters: ActivityFilters): Promise<void> {
         filterNotice.value = "";
-        isFilterSheetOpen.value = false;
+        await closeFilterSheet();
         await router.replace({ name: "transactions", query: filtersToQuery(nextFilters) });
         activityStatus.value = Object.values(nextFilters).some(Boolean)
             ? `${filteredTransactions.value.length} matching transactions.`
@@ -352,7 +365,6 @@
 
     .activity-header {
         display: flex;
-        display: none;
         align-items: center;
         justify-content: space-between;
         gap: 20px;
