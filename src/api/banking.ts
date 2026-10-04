@@ -7,6 +7,15 @@ export interface Bank {
     maximumConsentValidity: number;
 }
 
+export interface BankAccountBalance {
+    accountId: string;
+    currency: string;
+    bookedBalance: string | null;
+    availableBalance: string | null;
+    balance: string | null;
+    balanceUpdatedAt: string | null;
+}
+
 export interface BankConnection {
     id: string;
     bankName: string;
@@ -16,12 +25,19 @@ export interface BankConnection {
     lastSyncedAt: string | null;
     lastError: string | null;
     skippedTransactions: number;
-    accounts: {
-        accountId: string;
-        currency: string;
-        bookedBalance: string | number | null;
-        balanceUpdatedAt: string | null;
-    }[];
+    accounts: BankAccountBalance[];
+}
+
+type AmountPayload = string | number | null | undefined;
+
+interface BankAccountBalancePayload extends Omit<BankAccountBalance, "bookedBalance" | "availableBalance" | "balance"> {
+    bookedBalance: AmountPayload;
+    availableBalance?: AmountPayload;
+    balance?: AmountPayload;
+}
+
+interface BankConnectionPayload extends Omit<BankConnection, "accounts"> {
+    accounts: BankAccountBalancePayload[];
 }
 
 export interface BankCallback {
@@ -30,12 +46,22 @@ export interface BankCallback {
     error?: string;
 }
 
-function normalize(connection: BankConnection): BankConnection {
+function toNullableDecimal(value: AmountPayload): string | null {
+    if (value === null || value === undefined) {
+        return null;
+    }
+
+    return toDecimalString(value);
+}
+
+function normalize(connection: BankConnectionPayload): BankConnection {
     return {
         ...connection,
         accounts: connection.accounts.map((account) => ({
             ...account,
-            bookedBalance: account.bookedBalance === null ? null : toDecimalString(account.bookedBalance),
+            bookedBalance: toNullableDecimal(account.bookedBalance),
+            availableBalance: toNullableDecimal(account.availableBalance),
+            balance: toNullableDecimal(account.balance),
         })),
     };
 }
@@ -48,7 +74,7 @@ export const bankingApi = {
         return data;
     },
     async list(): Promise<BankConnection[]> {
-        const { data } = await http.get<BankConnection[]>("/banking/connections");
+        const { data } = await http.get<BankConnectionPayload[]>("/banking/connections");
         return data.map(normalize);
     },
     async connect(bank: Bank, psuType: string): Promise<{ connectionId: string; url: string }> {
@@ -60,11 +86,11 @@ export const bankingApi = {
         return data;
     },
     async complete(payload: BankCallback): Promise<BankConnection> {
-        const { data } = await http.post<BankConnection>("/banking/connections/complete", payload, syncOptions);
+        const { data } = await http.post<BankConnectionPayload>("/banking/connections/complete", payload, syncOptions);
         return normalize(data);
     },
     async sync(id: string): Promise<BankConnection> {
-        const { data } = await http.post<BankConnection>(`/banking/connections/${encodeURIComponent(id)}/sync`, undefined, syncOptions);
+        const { data } = await http.post<BankConnectionPayload>(`/banking/connections/${encodeURIComponent(id)}/sync`, undefined, syncOptions);
         return normalize(data);
     },
     async disconnect(id: string): Promise<void> {

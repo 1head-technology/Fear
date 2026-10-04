@@ -167,6 +167,7 @@
             :accounts="accounts"
             :hide-empty="isLoading || (!loadError && accounts.length === 0)"
             @changed="load"
+            @synced="refreshBalances"
         />
 
         <NewAccountSheet
@@ -203,6 +204,7 @@
         loadError,
         load,
         retryBalance,
+        refreshBalances,
         create,
     } = useAccounts();
 

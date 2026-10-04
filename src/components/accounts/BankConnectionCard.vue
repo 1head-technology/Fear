@@ -41,8 +41,11 @@
                 :key="account.accountId"
             >
                 <span class="bank-account-name">{{ accountName(account.accountId, account.currency) }}</span>
-                <span class="bank-account-balance">{{ balanceLabel(account.bookedBalance, account.currency) }}</span>
-                <span class="bank-account-note">{{ balanceNote(account.balanceUpdatedAt) }}</span>
+                <span
+                    class="bank-account-balance"
+                    :class="{ 'is-unavailable': account.balance === null }"
+                >{{ balanceAmount(account) }}</span>
+                <span class="bank-account-note">{{ balanceNote(account) }}</span>
             </li>
         </ul>
 
@@ -117,8 +120,8 @@
     import { computed } from "vue";
     import { Landmark, RefreshCw } from "@lucide/vue";
     import type { Account } from "../../api/accounts";
-    import type { BankConnection } from "../../api/banking";
-    import { countryName } from "../../utils/banking";
+    import type { BankAccountBalance, BankConnection } from "../../api/banking";
+    import { bankBalanceKind, countryName } from "../../utils/banking";
     import { formatMoney } from "../../utils/money";
     import BaseButton from "../base/BaseButton.vue";
 
@@ -218,16 +221,24 @@
         return account?.name ?? `${currency} account`;
     }
 
-    function balanceLabel(balance: string | number | null, currency: string): string {
-        if (balance === null) {
-            return "Unavailable";
+    function balanceAmount(account: BankAccountBalance): string {
+        if (account.balance === null) {
+            return "Balance unavailable";
         }
 
-        return formatMoney(String(balance), currency);
+        return formatMoney(account.balance, account.currency);
     }
 
-    function balanceNote(updatedAt: string | null): string {
-        const note = updatedAt ? `Bank balance as of ${dateTime(updatedAt)}` : "No bank balance received yet";
+    function balanceNote(account: BankAccountBalance): string {
+        const kind = bankBalanceKind(account);
+        let note = "No bank balance received yet";
+
+        if (kind !== null && account.balanceUpdatedAt !== null) {
+            note = `${kind} as of ${dateTime(account.balanceUpdatedAt)}`;
+        }
+        else if (kind !== null) {
+            note = kind;
+        }
 
         if (status.value === "DISCONNECTED") {
             return `${note} · No longer updating`;
@@ -343,6 +354,11 @@
         font-variant-numeric: tabular-nums;
         letter-spacing: var(--app-tracking-snug);
         text-align: right;
+    }
+
+    .bank-account-balance.is-unavailable {
+        color: var(--app-text-muted);
+        font-weight: 500;
     }
 
     .bank-account-note {

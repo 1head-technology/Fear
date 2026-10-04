@@ -98,6 +98,16 @@ test("one failed balance reports a partial total instead of a wrong number", () 
     assert.deepEqual(currencyTotal(accounts, balances), { status: "partial" });
 });
 
+test("an unavailable bank balance reports a partial total instead of counting as zero", () => {
+    const accounts = [account("a", "Everyday", "EUR"), account("b", "Bank", "EUR")];
+    const balances = new Map([
+        ["a", { status: "ready", balance: "257.84" }],
+        ["b", { status: "unavailable" }],
+    ]);
+
+    assert.deepEqual(currencyTotal(accounts, balances), { status: "partial" });
+});
+
 test("loading outranks failure so the total settles before it admits a gap", () => {
     const accounts = [
         account("a", "Everyday", "EUR"),

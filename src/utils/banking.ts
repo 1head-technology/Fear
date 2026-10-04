@@ -1,4 +1,4 @@
-import type { BankCallback, BankConnection } from "../api/banking";
+import type { BankAccountBalance, BankCallback, BankConnection } from "../api/banking";
 import { ApiError } from "../api/error";
 
 export const bankingOwnerKey = "fear.banking.owner";
@@ -83,4 +83,18 @@ export function describeBankingError(cause: unknown, fallback?: string): string 
     }
 
     return "Couldn’t reach the server. Check your internet connection and try again.";
+}
+
+export type BankBalanceKind = "Available balance" | "Booked balance";
+
+export function bankBalanceKind(account: BankAccountBalance): BankBalanceKind | null {
+    if (account.balance === null) {
+        return null;
+    }
+
+    if (account.bookedBalance === null && account.availableBalance !== null) {
+        return "Available balance";
+    }
+
+    return "Booked balance";
 }

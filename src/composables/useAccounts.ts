@@ -35,8 +35,15 @@ export function useAccounts() {
                 balances.value.set(accountId, { status: "ready", balance: result.balance });
             }
         }
-        catch {
-            if (version === listVersion && !controller.signal.aborted) {
+        catch (error) {
+            if (version !== listVersion || controller.signal.aborted) {
+                return;
+            }
+
+            if (error instanceof ApiError && error.status === 409) {
+                balances.value.set(accountId, { status: "unavailable" });
+            }
+            else {
                 balances.value.set(accountId, { status: "error" });
             }
         }
@@ -97,6 +104,13 @@ export function useAccounts() {
         await loadBalance(accountId, listVersion);
     }
 
+    async function refreshBalances(accountIds: readonly string[]): Promise<void> {
+        const version = listVersion;
+        const known = accountIds.filter((accountId) => balances.value.has(accountId));
+
+        await Promise.allSettled(known.map((accountId) => loadBalance(accountId, version)));
+    }
+
     async function create(payload: CreateAccountRequest): Promise<Account> {
         if (isSubmitting.value) {
             throw new Error("Account creation is already in progress.");
@@ -126,6 +140,7 @@ export function useAccounts() {
         loadError,
         load,
         retryBalance,
+        refreshBalances,
         create,
     };
 }

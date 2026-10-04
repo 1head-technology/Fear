@@ -33,6 +33,11 @@
             <span class="sr-only">Loading balance</span>
         </span>
 
+        <span
+            v-else-if="state.status === 'unavailable'"
+            class="account-balance is-unavailable"
+        >Balance unavailable</span>
+
         <button
             v-else
             type="button"
@@ -155,6 +160,11 @@
 
     .account-balance.is-negative {
         color: var(--color-danger-foreground);
+    }
+
+    .account-balance.is-unavailable {
+        color: var(--app-text-muted);
+        font-weight: 500;
     }
 
     .balance-skeleton {

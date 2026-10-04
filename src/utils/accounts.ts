@@ -4,6 +4,7 @@ import { sumDecimals } from "./decimal";
 export type AccountBalanceState =
     | { status: "loading" }
     | { status: "ready"; balance: string }
+    | { status: "unavailable" }
     | { status: "error" };
 
 /** A total is only truthful once every balance behind it has arrived. */
@@ -99,7 +100,7 @@ export function currencyTotal(
         if (state === undefined || state.status === "loading") {
             pending = true;
         }
-        else if (state.status === "error") {
+        else if (state.status === "error" || state.status === "unavailable") {
             failed = true;
         }
         else {

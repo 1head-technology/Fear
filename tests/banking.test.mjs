@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { bankingApi } from "../src/api/banking.ts";
-import { browserBankCountry, isPastConnection, parseBankCallback } from "../src/utils/banking.ts";
+import { bankBalanceKind, browserBankCountry, isPastConnection, parseBankCallback } from "../src/utils/banking.ts";
 import { installHttpStub } from "./api-stub.mjs";
 
 test("callback accepts exactly one code or error and rejects incomplete or oversized responses", () => {
@@ -15,12 +15,41 @@ test("callback accepts exactly one code or error and rejects incomplete or overs
 test("bank balances preserve null, zero and negative snapshots", async () => {
     const stub = installHttpStub();
     stub.reply([{ accounts: [
-        { bookedBalance: null },
-        { bookedBalance: 0 },
-        { bookedBalance: "-120.25" },
+        { bookedBalance: null, availableBalance: 123.45, balance: 123.45 },
+        { bookedBalance: 0, availableBalance: 5, balance: 0 },
+        { bookedBalance: "-120.25", availableBalance: null, balance: "-120.25" },
+        { bookedBalance: null, availableBalance: null, balance: null },
     ] }]);
     const [connection] = await bankingApi.list();
-    assert.deepEqual(connection.accounts.map((account) => account.bookedBalance), [null, "0", "-120.25"]);
+    assert.deepEqual(connection.accounts.map((account) => account.bookedBalance), [null, "0", "-120.25", null]);
+    assert.deepEqual(connection.accounts.map((account) => account.availableBalance), ["123.45", "5", null, null]);
+    assert.deepEqual(connection.accounts.map((account) => account.balance), ["123.45", "0", "-120.25", null]);
+});
+
+test("bank balances missing from an older response read as absent rather than zero", async () => {
+    const stub = installHttpStub();
+    stub.reply([{ accounts: [{ bookedBalance: null }] }]);
+    const [connection] = await bankingApi.list();
+    assert.equal(connection.accounts[0].availableBalance, null);
+    assert.equal(connection.accounts[0].balance, null);
+});
+
+test("a sync returns the refreshed bank balance", async () => {
+    const stub = installHttpStub();
+    stub.reply({ accounts: [{ accountId: "a", bookedBalance: null, availableBalance: "80.10", balance: "80.10" }] });
+    const connection = await bankingApi.sync("bank-1");
+    assert.equal(stub.requests[0].url, "/banking/connections/bank-1/sync");
+    assert.equal(connection.accounts[0].balance, "80.10");
+});
+
+test("balance labels follow which bank balance was reported", () => {
+    const account = (bookedBalance, availableBalance, balance) => ({ bookedBalance, availableBalance, balance });
+    assert.equal(bankBalanceKind(account(null, "123.45", "123.45")), "Available balance");
+    assert.equal(bankBalanceKind(account("10", "12", "10")), "Booked balance");
+    assert.equal(bankBalanceKind(account("0", null, "0")), "Booked balance");
+    assert.equal(bankBalanceKind(account(null, "0", "0")), "Available balance");
+    assert.equal(bankBalanceKind(account("-120.25", null, "-120.25")), "Booked balance");
+    assert.equal(bankBalanceKind(account(null, null, null)), null);
 });
 
 test("authorization sends bank identity and holder type; cancellation sends no code", async () => {

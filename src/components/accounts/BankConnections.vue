@@ -161,6 +161,7 @@
 
     const emit = defineEmits<{
         changed: [];
+        synced: [accountIds: string[]];
     }>();
 
     const connections = ref<BankConnection[]>([]);
@@ -226,10 +227,17 @@
         finally {
             await load();
             error.value = failure || error.value;
-            emit("changed");
+            emit("synced", syncedAccountIds(connection));
             syncingId.value = "";
             working.value = false;
         }
+    }
+
+    function syncedAccountIds(connection: BankConnection): string[] {
+        const refreshed = connections.value.find((item) => item.id === connection.id) ?? connection;
+        const accountIds = [...connection.accounts, ...refreshed.accounts].map((account) => account.accountId);
+
+        return [...new Set(accountIds)];
     }
 
     async function disconnect(connection: BankConnection): Promise<void> {

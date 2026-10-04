@@ -82,11 +82,12 @@
                             {{ accountBalance(account.id, account.currency) }}
                         </p>
                         <div
-                            v-else-if="balances.get(account.id)?.status === 'error'"
+                            v-else-if="isBalanceMissing(account.id)"
                             class="balance-unavailable"
                         >
                             <p>Balance unavailable</p>
                             <button
+                                v-if="balances.get(account.id)?.status === 'error'"
                                 class="text-action"
                                 type="button"
                                 @click="retryBalance(account.id)"
@@ -309,6 +310,12 @@
     let transactionController: AbortController | undefined;
     let categoryController: AbortController | undefined;
     let recordController: AbortController | undefined;
+
+    function isBalanceMissing(id: string): boolean {
+        const status = balances.value.get(id)?.status;
+
+        return status === "error" || status === "unavailable";
+    }
 
     function accountBalance(id: string, currency: string): string {
         const state = balances.value.get(id);
