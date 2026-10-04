@@ -134,6 +134,13 @@
                 </p>
             </section>
 
+            <p class="legal-consent">
+                By creating an account, you agree to the
+                <RouterLink :to="{ name: 'terms' }">terms of use</RouterLink>
+                and
+                <RouterLink :to="{ name: 'privacy' }">privacy policy</RouterLink>.
+            </p>
+
             <p class="signup-footer">
                 Your money, at your pace.
             </p>
@@ -262,6 +269,16 @@
         text-align: center;
     }
 
+    .legal-consent {
+        max-width: 36ch;
+        margin: 24px auto 0;
+        color: var(--color-foreground-muted);
+        font-size: 13px;
+        line-height: 1.5;
+        text-align: center;
+    }
+
+    .legal-consent a,
     .account-link a {
         color: var(--color-primary);
         font-weight: 600;
