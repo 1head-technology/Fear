@@ -139,7 +139,7 @@
 
 <script setup lang="ts">
     import { computed, reactive, ref, useTemplateRef } from "vue";
-    import { RouterLink, useRouter } from "vue-router";
+    import { RouterLink, useRoute, useRouter } from "vue-router";
     import { KeyRound } from "@lucide/vue";
     import { ApiError } from "../api/error";
     import { isPasskeySupported } from "../auth";
@@ -151,6 +151,10 @@
 
     const auth = useAuthStore();
     const router = useRouter();
+    const route = useRoute();
+    const destination = computed(() => route.query.redirect === "/banking/callback"
+        ? { name: "banking-callback" }
+        : { name: "home" });
     const passkeySupported = isPasskeySupported();
 
     // refs
@@ -220,7 +224,7 @@
                 password: form.password,
             });
             form.password = "";
-            await router.replace({ name: "home" });
+            await router.replace(destination.value);
         }
         catch (error) {
             setPasswordError(error);
@@ -242,7 +246,7 @@
         try {
             await auth.loginWithPasskey();
             form.password = "";
-            await router.replace({ name: "home" });
+            await router.replace(destination.value);
         }
         catch (error) {
             setPasskeyError(error);

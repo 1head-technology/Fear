@@ -21,6 +21,12 @@ export const router = createRouter({
             meta: { requiresAuth: true },
             children: [
                 {
+                    path: "banking/callback",
+                    name: "banking-callback",
+                    component: () => import("../views/BankingCallbackView.vue"),
+                    meta: { requiresAuth: false, title: "Connect your bank" },
+                },
+                {
                     path: "",
                     redirect: { name: "home" },
                 },

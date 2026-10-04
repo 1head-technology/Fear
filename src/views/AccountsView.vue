@@ -68,14 +68,28 @@
                 No accounts yet
             </p>
             <p class="empty-text">
-                Add an account to see its current balance here.
+                Connect your bank to import accounts and transactions automatically, or add an account by hand.
             </p>
-            <BaseButton
-                type="button"
-                @click="openSheet"
-            >
-                Add account
-            </BaseButton>
+            <div class="empty-actions">
+                <BaseButton
+                    type="button"
+                    @click="bankConnections?.startConnect()"
+                >
+                    <Landmark
+                        :size="18"
+                        :stroke-width="2.2"
+                        aria-hidden="true"
+                    />
+                    Connect a bank
+                </BaseButton>
+                <BaseButton
+                    type="button"
+                    variant="outline"
+                    @click="openSheet"
+                >
+                    Add an account manually
+                </BaseButton>
+            </div>
         </div>
 
         <template v-else>
@@ -148,6 +162,13 @@
             </BaseButton>
         </template>
 
+        <BankConnections
+            ref="bankConnections"
+            :accounts="accounts"
+            :hide-empty="isLoading || (!loadError && accounts.length === 0)"
+            @changed="load"
+        />
+
         <NewAccountSheet
             :open="isSheetOpen"
             :busy="isSubmitting"
@@ -160,9 +181,10 @@
 </template>
 
 <script setup lang="ts">
-    import { computed, onMounted, ref } from "vue";
-    import { Plus } from "@lucide/vue";
+    import { computed, onMounted, ref, useTemplateRef } from "vue";
+    import { Landmark, Plus } from "@lucide/vue";
     import AccountRow from "../components/accounts/AccountRow.vue";
+    import BankConnections from "../components/accounts/BankConnections.vue";
     import NewAccountSheet from "../components/accounts/NewAccountSheet.vue";
     import BaseButton from "../components/base/BaseButton.vue";
     import type { CreateAccountRequest } from "../api/accounts";
@@ -186,6 +208,7 @@
 
     const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
     const isSheetOpen = ref(false);
+    const bankConnections = useTemplateRef("bankConnections");
     const submitError = ref("");
 
     const defaultCurrency = computed(() => auth.user?.defaultCurrency || getBrowserCurrency());
@@ -352,8 +375,13 @@
         letter-spacing: var(--app-tracking-snug);
     }
 
+    .empty-actions {
+        display: grid;
+        gap: 12px;
+    }
+
     .empty-text {
-        max-width: 32ch;
+        max-width: 34ch;
         margin: 8px auto 28px;
         color: var(--app-text-muted);
         font-size: var(--app-text-base);
