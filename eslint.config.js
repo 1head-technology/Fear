@@ -68,6 +68,14 @@ export default tseslint.config(
             "vue/html-indent": ["error", 4],
             "vue/html-quotes": ["error", "double"],
             "vue/script-indent": ["error", 4, { baseIndent: 1, switchCase: 1 }],
+            "vue/singleline-html-element-content-newline": ["warn", {
+                ignores: [
+                    "pre", "textarea", "RouterLink",
+                    "a", "abbr", "b", "bdi", "bdo", "cite", "code", "data", "dfn", "em", "i",
+                    "kbd", "label", "mark", "q", "s", "samp", "small", "span", "strong",
+                    "sub", "sup", "time", "u", "var",
+                ],
+            }],
         },
     },
 );

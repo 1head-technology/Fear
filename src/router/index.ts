@@ -77,6 +77,18 @@ export const router = createRouter({
             meta: { guestOnly: true, title: "Sign in" },
         },
         {
+            path: "/privacy",
+            name: "privacy",
+            component: () => import("../views/PrivacyView.vue"),
+            meta: { title: "Privacy policy" },
+        },
+        {
+            path: "/terms",
+            name: "terms",
+            component: () => import("../views/TermsView.vue"),
+            meta: { title: "Terms of use" },
+        },
+        {
             path: "/:pathMatch(.*)*",
             name: "not-found",
             component: () => import("../views/NotFoundView.vue"),
